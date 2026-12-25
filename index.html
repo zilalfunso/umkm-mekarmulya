@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UMKM Desa Mekarmulya — Kartu Digital NFC & QR</title>
+  <meta name="description" content="Direktori & Kartu Digital NFC + QR UMKM Desa Mekarmulya, Kertajati, Majalengka — Program KKN Teknik Informatika.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF8F4;
+      --surface: #FFFFFF;
+      --surface-muted: #F3EFE8;
+      --ink: #18181B;
+      --ink-muted: #52525B;
+      --border: #E4DED3;
+      --brand: #0F766E;
+      --brand-dark: #115E59;
+      --brand-soft: #CCFBF1;
+      --google-blue: #1A73E8;
+      --google-blue-dark: #1558B0;
+      --wa-green: #15803D;
+      --wa-green-dark: #166534;
+      --danger: #B91C1C;
+      --danger-soft: #FEE2E2;
+      --warn-bg: #FEF3C7;
+      --warn-ink: #92400E;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 1px 2px rgba(24, 24, 27, 0.05), 0 8px 24px rgba(24, 24, 27, 0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Top Accent Bar (Desa Mekarmulya Identity) */
+    .top-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .top-bar-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
+    .brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--brand);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .slot-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--brand-dark);
+      background: var(--brand-soft);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    main {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2.5rem;
+      flex: 1;
+    }
+
+    /* Config Warning Banner */
+    .banner {
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.88rem;
+      border: 1px solid transparent;
+    }
+    .banner-warn {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border-color: #FCD34D;
+    }
+    .banner-error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #FCA5A5;
+    }
+    .banner-success {
+      background: #DCFCE7;
+      color: #166534;
+      border-color: #86EFAC;
+    }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 1.35rem;
+    }
+    .card + .card { margin-top: 1rem; }
+
+    /* Loading State */
+    .loading-box {
+      text-align: center;
+      padding: 3rem 1.25rem;
+    }
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 3.5px solid var(--border);
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      margin: 0 auto 1rem;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Profile Header */
+    .profile-head {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      letter-spacing: -0.02em;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--brand-dark);
+      background: var(--brand-soft);
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      margin-bottom: 0.3rem;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.38rem;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+    .meta-info {
+      margin-top: 0.75rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-muted);
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .meta-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    .meta-row svg { flex-shrink: 0; margin-top: 0.2rem; color: var(--brand-dark); }
+
+    /* Action Buttons */
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-top: 1.15rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      width: 100%;
+      min-height: 48px;
+      padding: 0.78rem 1.1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn:focus-visible {
+      outline: 3px solid var(--brand);
+      outline-offset: 2px;
+    }
+    .btn-google {
+      background: var(--google-blue);
+      color: #FFFFFF;
+    }
+    .btn-google:hover { background: var(--google-blue-dark); }
+    .btn-wa {
+      background: var(--wa-green);
+      color: #FFFFFF;
+    }
+    .btn-wa:hover { background: var(--wa-green-dark); }
+    .btn-brand {
+      background: var(--brand);
+      color: #FFFFFF;
+    }
+    .btn-brand:hover { background: var(--brand-dark); }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { background: var(--surface-muted); }
+
+    /* Menu / Product List */
+    .menu-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.8rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+    }
+    .menu-name {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+    .menu-price {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--brand-dark);
+      font-variant-numeric: tabular-nums;
+      margin-top: 0.1rem;
+    }
+    .btn-order-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-height: 40px;
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: var(--wa-green);
+      color: #FFFFFF;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-order-mini:hover { background: var(--wa-green-dark); }
+
+    /* Redirect Mode */
+    .redirect-card {
+      text-align: center;
+      padding: 2rem 1.35rem;
+    }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 1.25rem 0;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--google-blue);
+      animation: fillBar 1.2s linear forwards;
+    }
+    @keyframes fillBar { to { width: 100%; } }
+
+    /* Forms (Activation & Edit) */
+    .form-title { margin-bottom: 0.25rem; }
+    .form-sub {
+      margin: 0 0 1.25rem;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+    .field { margin-bottom: 1rem; }
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 0.35rem;
+    }
+    .hint {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-top: 0.25rem;
+    }
+    input, select, textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 0.68rem 0.85rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    textarea { min-height: 112px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
+    }
+    .error-msg {
+      display: none;
+      margin-top: 0.3rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--danger);
+    }
+    input:user-invalid, select:user-invalid, textarea:user-invalid {
+      border-color: var(--danger);
+    }
+    input:user-invalid ~ .error-msg,
+    select:user-invalid ~ .error-msg,
+    textarea:user-invalid ~ .error-msg {
+      display: block;
+    }
+    .pin-box {
+      padding: 0.95rem;
+      border-radius: var(--radius-md);
+      background: var(--surface-muted);
+      border: 1px dashed #C7BFA9;
+      margin: 1.1rem 0;
+    }
+
+    /* Directory Mode */
+    .dir-hero {
+      margin-bottom: 1.1rem;
+    }
+    .dir-hero p {
+      margin: 0.35rem 0 0;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.7rem;
+      margin: 1rem 0 1.2rem;
+    }
+    .stat-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+    }
+    .stat-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      margin-top: 0.15rem;
+    }
+    .search-input {
+      margin-bottom: 0.9rem;
+    }
+    .dir-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+    .dir-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      padding: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      text-decoration: none;
+      color: var(--ink);
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .dir-item:hover {
+      border-color: var(--brand);
+      transform: translateY(-1px);
+    }
+    .dir-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      min-width: 0;
+    }
+    .dir-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      font-weight: 800;
+      font-size: 1rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .dir-name {
+      font-weight: 800;
+      font-size: 0.96rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dir-meta {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-top: 0.1rem;
+    }
+    .tap-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--brand-dark);
+      background: var(--surface-muted);
+      padding: 0.3rem 0.6rem;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 1.15rem 1rem 1.75rem;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+    footer a {
+      color: var(--brand-dark);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-top: 0.4rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <a class="brand-mark" href="./">
+        <span class="brand-dot" aria-hidden="true">M</span>
+        <span>UMKM Mekarmulya</span>
+      </a>
+      <span id="slotBadge" class="slot-pill">Direktori Desa</span>
+    </div>
+  </header>
+
+  <main id="app" aria-live="polite">
+    <div class="card loading-box">
+      <div class="spinner" aria-hidden="true"></div>
+      <p style="margin:0;color:var(--ink-muted);font-weight:600;">Memuat data UMKM Desa Mekarmulya…</p>
+    </div>
+  </main>
+
+  <footer id="footer">
+    <div>Program KKN Informatika • Desa Mekarmulya, Kertajati, Majalengka</div>
+    <div id="footerLinks" class="footer-links"></div>
+  </footer>
+
+  <div id="srAnnouncer" class="visually-hidden" aria-live="polite"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      collection,
+      getDocs,
+      increment,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. KONFIGURASI WAJIB DIISI SEBELUM UPLOAD KE GITHUB PAGES
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCDMoFaZ1ZwYHqApanIE4hGUNFFajDTsgs",
+      authDomain: "umkm-mekarmulya.firebaseapp.com",
+      projectId: "umkm-mekarmulya",
+      storageBucket: "umkm-mekarmulya.firebasestorage.app",
+      messagingSenderId: "936355788363",
+      appId: "1:936355788363:web:f652123b19a6b1b5ebbfce"
+    };
+
+    // PIN rahasia Tim KKN untuk aktivasi slot baru & akses darurat edit
+    const PIN_ADMIN_KKN = "202699";
+
+    const COLLECTION_NAME = "umkm_slots";
+    // =========================================================================
+
+    const appEl = document.getElementById("app");
+    const slotBadgeEl = document.getElementById("slotBadge");
+    const footerLinksEl = document.getElementById("footerLinks");
+    const srAnnouncer = document.getElementById("srAnnouncer");
+
+    const params = new URLSearchParams(window.location.search);
+    const rawSlot = params.get("slot");
+    const slotId = rawSlot ? rawSlot.trim().padStart(2, "0") : null;
+    const isEditMode = params.get("edit") === "1";
+
+    const isConfigPlaceholder =
+      !firebaseConfig.apiKey ||
+      firebaseConfig.apiKey.startsWith("ISI_") ||
+      firebaseConfig.projectId.startsWith("ISI_");
+
+    let db = null;
+    if (!isConfigPlaceholder) {
+      const fbApp = initializeApp(firebaseConfig);
+      db = getFirestore(fbApp);
+    }
+
+    // --- Helper Utilities ---
+    const escapeHtml = (str = "") =>
+      String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    const getInitials = (name = "UMKM") => {
+      const parts = name.trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return "UM";
+      return parts.length === 1
+        ? parts[0].slice(0, 2).toUpperCase()
+        : (parts[0][0] + parts[1][0]).toUpperCase();
+    };
+
+    const normalizeWa = (wa = "") => {
+      const digits = wa.replace(/\D/g, "");
+      if (digits.startsWith("0")) return "62" + digits.slice(1);
+      return digits;
+    };
+
+    const parseMenuLines = (text = "") =>
+      text
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => {
+          const [name, ...rest] = line.split(/\s*-\s*/);
+          return {
+            name: (name || line).trim(),
+            price: rest.join(" - ").trim()
+          };
+        });
+
+    const formatWaLink = (waNumber, message) => {
+      const clean = normalizeWa(waNumber);
+      return `https://wa.me/${clean}?text=${encodeURIComponent(message)}`;
+    };
+
+    // Accessible validation bridge (:user-invalid <-> aria-invalid + aria-describedby)
+    function attachAccessibleValidation(form) {
+      const fields = form.querySelectorAll("input, select, textarea");
+      const linkError = (el, shown) => {
+        const errorId = el.dataset.error;
+        if (!errorId) return;
+        const ids = (el.getAttribute("aria-describedby") || "")
+          .split(/\s+/)
+          .filter((id) => id && id !== errorId);
+        if (shown) ids.push(errorId);
+        if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
+        else el.removeAttribute("aria-describedby");
+      };
+      const sync = (el, announce = false) => {
+        const invalid = el.matches(":user-invalid");
+        el.setAttribute("aria-invalid", invalid ? "true" : "false");
+        linkError(el, invalid);
+        if (invalid && announce && el.dataset.error) {
+          const msg = document.getElementById(el.dataset.error)?.textContent?.trim();
+          if (msg) srAnnouncer.textContent = msg;
+        }
+      };
+      fields.forEach((el) => {
+        el.setAttribute("aria-invalid", "false");
+        el.addEventListener("blur", () => sync(el, true));
+        el.addEventListener("input", () => sync(el, false));
+        el.addEventListener("change", () => sync(el, true));
+        el.addEventListener("invalid", () => sync(el, false));
+      });
+    }
+
+    function renderConfigMissing() {
+      slotBadgeEl.textContent = slotId ? `Slot #${slotId}` : "Setup Awal";
+      appEl.innerHTML = `
+        <div class="banner banner-warn" role="alert">
+          <strong>Konfigurasi Firebase belum diisi.</strong><br>
+          Buka file <code>index.html</code> lalu ganti placeholder <code>firebaseConfig</code> dan <code>PIN_ADMIN_KKN</code> dengan data project Firebase Anda.
+        </div>
+        <div class="card">
+          <h1>Sistem Kartu NFC + QR UMKM Desa Mekarmulya</h1>
+          <p style="color:var(--ink-muted);margin-bottom:0;">
+            Setelah <code>firebaseConfig</code> diisi, halaman ini otomatis berjalan dalam 5 mode:
+            <strong>Direktori Desa</strong>, <strong>Aktivasi Slot</strong>, <strong>Profil UMKM</strong>,
+            <strong>Auto-Redirect Google Review</strong>, dan <strong>Edit Data Pemilik</strong>.
+          </p>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MODE 1 & 4: FORM AKTIVASI (?slot=XX baru) & MODE EDIT (?slot=XX&edit=1)
+    // =========================================================================
+    function renderFormMode({ isEdit, existingData = {} }) {
+      slotBadgeEl.textContent = isEdit ? `Edit Slot #${slotId}` : `Aktivasi #${slotId}`;
+      footerLinksEl.innerHTML = isEdit
+        ? `<a href="?slot=${encodeURIComponent(slotId)}">Kembali ke Profil UMKM</a> <a href="./">Lihat Direktori Desa</a>`
+        : `<a href="./">Lihat Direktori Desa</a>`;
+
+      const modeVal = existingData.mode || "profile";
+      const menuText = existingData.menuRaw || "";
+
+      appEl.innerHTML = `
+        <div class="card">
+          <span class="badge">${isEdit ? "Mode Edit Pemilik / Admin" : "Slot Baru Belum Aktif"}</span>
+          <h1 class="form-title">${isEdit ? `Perbarui Data Slot #${escapeHtml(slotId)}` : `Aktivasi Kartu Slot #${escapeHtml(slotId)}`}</h1>
+          <p class="form-sub">
+            ${isEdit
+              ? "Ubah informasi UMKM di bawah ini lalu masukkan PIN Pemilik atau PIN Admin KKN untuk menyimpan."
+              : "Kartu NFC/QR ini siap dipakai. Isi data UMKM Desa Mekarmulya di lokasi dan masukkan PIN Admin KKN."}
+          </p>
+
+          <div id="formAlert"></div>
+
+          <form id="umkmForm" novalidate>
+            <div class="field">
+              <label for="mode">Mode Kartu</label>
+              <select id="mode" name="mode" required data-error="err-mode">
+                <option value="profile" ${modeVal === "profile" ? "selected" : ""}>Profil UMKM Lengkap (Review + WA + Menu)</option>
+                <option value="redirect" ${modeVal === "redirect" ? "selected" : ""}>Auto-Redirect Langsung ke Google Review</option>
+              </select>
+              <span class="hint">Mode Profil cocok untuk katalog + ulasan; Mode Redirect langsung membuka halaman ulasan Google.</span>
+              <span id="err-mode" class="error-msg">Pilih mode kartu terlebih dahulu.</span>
+            </div>
+
+            <div class="field">
+              <label for="businessName">Nama Usaha / UMKM</label>
+              <input id="businessName" name="businessName" type="text" required placeholder="Contoh: Warung Nasi Ibu Eni" value="${escapeHtml(existingData.businessName || "")}" data-error="err-name">
+              <span id="err-name" class="error-msg">Nama usaha wajib diisi.</span>
+            </div>
+
+            <div class="field">
+              <label for="category">Kategori Usaha</label>
+              <input id="category" name="category" type="text" required placeholder="Contoh: Kuliner, Bengkel, Kerajinan, Sembako" value="${escapeHtml(existingData.category || "")}" data-error="err-cat">
+              <span id="err-cat" class="error-msg">Kategori usaha wajib diisi.</span>
+            </div>
+
+            <div class="field">
+              <label for="googleReviewUrl">Link Google Review / Google Maps</label>
+              <input id="googleReviewUrl" name="googleReviewUrl" type="url" required placeholder="https://g.page/r/xxxx/review atau link Google Maps" value="${escapeHtml(existingData.googleReviewUrl || "")}" data-error="err-gurl">
+              <span id="err-gurl" class="error-msg">Masukkan URL valid yang diawali https://</span>
+            </div>
+
+            <div class="field">
+              <label for="whatsapp">Nomor WhatsApp (Format 62…)</label>
+              <input id="whatsapp" name="whatsapp" type="tel" inputmode="numeric" required pattern="^(62|0)[0-9]{8,14}$" placeholder="6281234567890" value="${escapeHtml(existingData.whatsapp || "")}" data-error="err-wa">
+              <span class="hint">Contoh: 6281234567890 (tanpa spasi atau tanda +).</span>
+              <span id="err-wa" class="error-msg">Masukkan nomor WhatsApp yang valid (diawali 62 atau 0).</span>
+            </div>
+
+            <div class="field">
+              <label for="addressHours">Alamat & Jam Buka</label>
+              <input id="addressHours" name="addressHours" type="text" required placeholder="Blok A Desa Mekarmulya • Buka 08.00–21.00 WIB" value="${escapeHtml(existingData.addressHours || "")}" data-error="err-addr">
+              <span id="err-addr" class="error-msg">Alamat dan jam buka wajib diisi.</span>
+            </div>
+
+            <div class="field">
+              <label for="menuRaw">Daftar Produk / Menu (Opsional)</label>
+              <textarea id="menuRaw" name="menuRaw" placeholder="Satu produk per baris, format: Nama - Harga&#10;Nasi Lengko Komplit - Rp 15.000&#10;Es Teh Manis - Rp 4.000">${escapeHtml(menuText)}</textarea>
+              <span class="hint">Format tiap baris: <code>Nama Produk - Harga</code>. Kosongkan jika hanya pakai mode redirect.</span>
+            </div>
+
+            ${!isEdit ? `
+            <div class="field">
+              <label for="ownerPin">Buat PIN Pemilik UMKM (4–6 digit)</label>
+              <input id="ownerPin" name="ownerPin" type="password" inputmode="numeric" required minlength="4" maxlength="8" placeholder="Contoh: 1234" data-error="err-opin">
+              <span class="hint">Catat dan berikan ke pemilik UMKM agar bisa edit menu/harga sendiri nanti.</span>
+              <span id="err-opin" class="error-msg">PIN pemilik minimal 4 karakter.</span>
+            </div>
+            ` : `
+            <div class="field">
+              <label for="newOwnerPin">Ganti PIN Pemilik (Opsional)</label>
+              <input id="newOwnerPin" name="newOwnerPin" type="password" inputmode="numeric" minlength="4" maxlength="8" placeholder="Kosongkan jika PIN pemilik tetap sama">
+            </div>
+            `}
+
+            <div class="pin-box">
+              <div class="field" style="margin-bottom:0;">
+                <label for="authPin">${isEdit ? "Verifikasi PIN Pemilik atau PIN Admin KKN" : "PIN Admin KKN (Wajib untuk Aktivasi)"}</label>
+                <input id="authPin" name="authPin" type="password" inputmode="numeric" required placeholder="Masukkan PIN verifikasi" data-error="err-apin">
+                <span id="err-apin" class="error-msg">PIN verifikasi wajib diisi.</span>
+              </div>
+            </div>
+
+            <button id="submitBtn" type="submit" class="btn btn-brand">
+              ${isEdit ? "Simpan Perubahan" : "Aktifkan Kartu UMKM Sekarang"}
+            </button>
+          </form>
+        </div>
+      `;
+
+      const form = document.getElementById("umkmForm");
+      const alertBox = document.getElementById("formAlert");
+      const submitBtn = document.getElementById("submitBtn");
+      attachAccessibleValidation(form);
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        alertBox.innerHTML = "";
+
+        if (!form.checkValidity()) {
+          const firstInvalid = form.querySelector(":invalid");
+          if (firstInvalid) {
+            firstInvalid.focus();
+            firstInvalid.dispatchEvent(new Event("blur"));
+          }
+          alertBox.innerHTML = `<div class="banner banner-error" role="alert">Mohon lengkapi semua kolom yang wajib diisi dengan format yang benar.</div>`;
+          return;
+        }
+
+        const fd = new FormData(form);
+        const enteredPin = String(fd.get("authPin") || "").trim();
+
+        if (!isEdit && enteredPin !== PIN_ADMIN_KKN) {
+          alertBox.innerHTML = `<div class="banner banner-error" role="alert">PIN Admin KKN salah. Aktivasi slot ditolak.</div>`;
+          document.getElementById("authPin").focus();
+          return;
+        }
+        if (isEdit && enteredPin !== PIN_ADMIN_KKN && enteredPin !== String(existingData.ownerPin || "")) {
+          alertBox.innerHTML = `<div class="banner banner-error" role="alert">PIN tidak cocok dengan PIN Pemilik maupun PIN Admin KKN.</div>`;
+          document.getElementById("authPin").focus();
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Menyimpan ke Firestore…";
+
+        try {
+          const ref = doc(db, COLLECTION_NAME, slotId);
+          const payload = {
+            slotId,
+            mode: String(fd.get("mode")),
+            businessName: String(fd.get("businessName")).trim(),
+            category: String(fd.get("category")).trim(),
+            googleReviewUrl: String(fd.get("googleReviewUrl")).trim(),
+            whatsapp: normalizeWa(String(fd.get("whatsapp")).trim()),
+            addressHours: String(fd.get("addressHours")).trim(),
+            menuRaw: String(fd.get("menuRaw") || "").trim(),
+            updatedAt: serverTimestamp()
+          };
+
+          if (isEdit) {
+            const newOwnerPin = String(fd.get("newOwnerPin") || "").trim();
+            if (newOwnerPin) payload.ownerPin = newOwnerPin;
+            await setDoc(ref, payload, { merge: true });
+          } else {
+            payload.ownerPin = String(fd.get("ownerPin")).trim();
+            payload.tapCount = 0;
+            payload.createdAt = serverTimestamp();
+            await setDoc(ref, payload);
+          }
+
+          window.location.href = `?slot=${encodeURIComponent(slotId)}`;
+        } catch (err) {
+          console.error(err);
+          alertBox.innerHTML = `<div class="banner banner-error" role="alert">Gagal menyimpan data: ${escapeHtml(err.message)}</div>`;
+          submitBtn.disabled = false;
+          submitBtn.textContent = isEdit ? "Simpan Perubahan" : "Aktifkan Kartu UMKM Sekarang";
+        }
+      });
+    }
+
+    // =========================================================================
+    // MODE 2: PROFIL AKTIF (?slot=XX & mode === "profile")
+    // =========================================================================
+    function renderProfileMode(data) {
+      document.title = `${data.businessName} — UMKM Desa Mekarmulya`;
+      slotBadgeEl.textContent = `Slot #${slotId}`;
+      footerLinksEl.innerHTML = `
+        <a href="?slot=${encodeURIComponent(slotId)}&edit=1">Edit Data (Khusus Pemilik)</a>
+        <a href="./">Direktori UMKM Mekarmulya</a>
+      `;
+
+      const waGreeting = `Halo ${data.businessName}, saya melihat profil usaha Anda melalui kartu digital UMKM Desa Mekarmulya.`;
+      const menuItems = parseMenuLines(data.menuRaw || "");
+
+      const menuSection = menuItems.length
+        ? `
+          <section class="card" aria-labelledby="menuHeading">
+            <h2 id="menuHeading">Produk & Menu</h2>
+            <ul class="menu-list">
+              ${menuItems
+                .map((item) => {
+                  const itemMsg = `Halo ${data.businessName}, saya ingin pesan *${item.name}*${item.price ? ` (${item.price})` : ""}. Apakah tersedia?`;
+                  return `
+                    <li class="menu-item">
+                      <div>
+                        <div class="menu-name">${escapeHtml(item.name)}</div>
+                        ${item.price ? `<div class="menu-price">${escapeHtml(item.price)}</div>` : ""}
+                      </div>
+                      <a class="btn-order-mini" href="${formatWaLink(data.whatsapp, itemMsg)}" target="_blank" rel="noopener noreferrer">
+                        Pesan WA
+                      </a>
+                    </li>
+                  `;
+                })
+                .join("")}
+            </ul>
+          </section>
+        `
+        : "";
+
+      appEl.innerHTML = `
+        <article class="card">
+          <div class="profile-head">
+            <div class="avatar" aria-hidden="true">${escapeHtml(getInitials(data.businessName))}</div>
+            <div>
+              <span class="badge">${escapeHtml(data.category || "UMKM Desa")}</span>
+              <h1>${escapeHtml(data.businessName)}</h1>
+            </div>
+          </div>
+
+          <div class="meta-info">
+            <div class="meta-row">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+              <span>${escapeHtml(data.addressHours || "Desa Mekarmulya, Kertajati, Majalengka")}</span>
+            </div>
+          </div>
+
+          <div class="btn-stack">
+            <a class="btn btn-google" href="${escapeHtml(data.googleReviewUrl)}" target="_blank" rel="noopener noreferrer">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              Beri Ulasan di Google Maps
+            </a>
+            <a class="btn btn-wa" href="${formatWaLink(data.whatsapp, waGreeting)}" target="_blank" rel="noopener noreferrer">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              Hubungi via WhatsApp
+            </a>
+          </div>
+        </article>
+        ${menuSection}
+      `;
+    }
+
+    // =========================================================================
+    // MODE 3: AUTO-REDIRECT (?slot=XX & mode === "redirect")
+    // =========================================================================
+    function renderRedirectMode(data) {
+      document.title = `Membuka Google Review — ${data.businessName}`;
+      slotBadgeEl.textContent = `Slot #${slotId}`;
+      footerLinksEl.innerHTML = `
+        <a href="?slot=${encodeURIComponent(slotId)}&edit=1">Edit Data (Khusus Pemilik)</a>
+        <a href="./">Direktori UMKM Mekarmulya</a>
+      `;
+
+      appEl.innerHTML = `
+        <div class="card redirect-card">
+          <div class="avatar" style="margin:0 auto 1rem;" aria-hidden="true">${escapeHtml(getInitials(data.businessName))}</div>
+          <span class="badge">${escapeHtml(data.category || "Google Review")}</span>
+          <h1>${escapeHtml(data.businessName)}</h1>
+          <p style="color:var(--ink-muted);margin:0.5rem 0 0;">
+            Mengarahkan Anda ke halaman ulasan Google Maps…
+          </p>
+          <div class="progress-track" aria-hidden="true"><div class="progress-fill"></div></div>
+          <a class="btn btn-google" href="${escapeHtml(data.googleReviewUrl)}">
+            Buka Google Review Sekarang
+          </a>
+        </div>
+      `;
+
+      setTimeout(() => {
+        window.location.replace(data.googleReviewUrl);
+      }, 1200);
+    }
+
+    // =========================================================================
+    // MODE 5: DIREKTORI DESA (tanpa ?slot)
+    // =========================================================================
+    async function renderDirectoryMode() {
+      slotBadgeEl.textContent = "Direktori Desa";
+      footerLinksEl.innerHTML = `<a href="generator-kartu.html">Buka Generator Cetak Kartu (10×10 cm)</a>`;
+
+      try {
+        const snap = await getDocs(collection(db, COLLECTION_NAME));
+        const items = [];
+        snap.forEach((docSnap) => {
+          items.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        items.sort((a, b) => a.id.localeCompare(b.id));
+
+        const totalTaps = items.reduce((sum, it) => sum + (Number(it.tapCount) || 0), 0);
+
+        appEl.innerHTML = `
+          <section class="dir-hero">
+            <h1>Direktori UMKM Desa Mekarmulya</h1>
+            <p>Kecamatan Kertajati, Kabupaten Majalengka • Sistem Kartu NFC & QR Dinamis</p>
+          </section>
+
+          <div class="stats-row">
+            <div class="stat-tile">
+              <div class="stat-label">UMKM Aktif</div>
+              <div class="stat-value">${items.length}</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">Total Scan / Tap</div>
+              <div class="stat-value">${totalTaps.toLocaleString("id-ID")}</div>
+            </div>
+          </div>
+
+          <input id="dirSearch" class="search-input" type="search" placeholder="Cari nama usaha atau kategori…" aria-label="Cari UMKM Desa Mekarmulya">
+
+          <div id="dirList" class="dir-list"></div>
+        `;
+
+        const listEl = document.getElementById("dirList");
+        const searchEl = document.getElementById("dirSearch");
+
+        const paintList = (query = "") => {
+          const q = query.trim().toLowerCase();
+          const filtered = items.filter((it) =>
+            !q ||
+            (it.businessName || "").toLowerCase().includes(q) ||
+            (it.category || "").toLowerCase().includes(q) ||
+            it.id.includes(q)
+          );
+
+          if (!filtered.length) {
+            listEl.innerHTML = `
+              <div class="card" style="text-align:center;color:var(--ink-muted);">
+                ${items.length === 0
+                  ? 'Belum ada slot UMKM yang diaktifkan. Buka <code>?slot=01</code> untuk mulai aktivasi pertama.'
+                  : "Tidak ada UMKM yang cocok dengan kata kunci tersebut."}
+              </div>
+            `;
+            return;
+          }
+
+          listEl.innerHTML = filtered
+            .map(
+              (it) => `
+              <a class="dir-item" href="?slot=${encodeURIComponent(it.id)}">
+                <div class="dir-left">
+                  <div class="dir-avatar" aria-hidden="true">${escapeHtml(getInitials(it.businessName))}</div>
+                  <div style="min-width:0;">
+                    <div class="dir-name">${escapeHtml(it.businessName || `Slot #${it.id}`)}</div>
+                    <div class="dir-meta">#${escapeHtml(it.id)} • ${escapeHtml(it.category || "UMKM")} • ${it.mode === "redirect" ? "Auto-Review" : "Profil"}</div>
+                  </div>
+                </div>
+                <span class="tap-badge">${(Number(it.tapCount) || 0).toLocaleString("id-ID")} tap</span>
+              </a>
+            `
+            )
+            .join("");
+        };
+
+        paintList();
+        searchEl.addEventListener("input", (e) => paintList(e.target.value));
+      } catch (err) {
+        console.error(err);
+        appEl.innerHTML = `<div class="banner banner-error" role="alert">Gagal memuat direktori UMKM: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    // =========================================================================
+    // ROUTER UTAMA
+    // =========================================================================
+    async function init() {
+      if (isConfigPlaceholder) {
+        renderConfigMissing();
+        return;
+      }
+
+      if (!slotId) {
+        await renderDirectoryMode();
+        return;
+      }
+
+      try {
+        const ref = doc(db, COLLECTION_NAME, slotId);
+        const snap = await getDoc(ref);
+
+        if (!snap.exists()) {
+          renderFormMode({ isEdit: false });
+          return;
+        }
+
+        const data = snap.data();
+
+        if (isEditMode) {
+          renderFormMode({ isEdit: true, existingData: data });
+          return;
+        }
+
+        // Tambah counter tapCount (+1) otomatis untuk data laporan KKN (non-blocking)
+        updateDoc(ref, { tapCount: increment(1) }).catch((e) => console.warn("tapCount:", e));
+
+        if (data.mode === "redirect") {
+          renderRedirectMode(data);
+        } else {
+          renderProfileMode(data);
+        }
+      } catch (err) {
+        console.error(err);
+        appEl.innerHTML = `
+          <div class="banner banner-error" role="alert">
+            Terjadi kesalahan saat membaca Slot #${escapeHtml(slotId)}: ${escapeHtml(err.message)}
+          </div>
+        `;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

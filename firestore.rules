@@ -1,0 +1,13 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Aturan permanen untuk sistem Dynamic Slot UMKM Desa Mekarmulya
+    // (Agar database tidak mati otomatis setelah 30 hari Test Mode)
+    match /umkm_slots/{slotId} {
+      allow read: if true;
+      allow create, update: if true;
+      allow delete: if false;
+    }
+  }
+}

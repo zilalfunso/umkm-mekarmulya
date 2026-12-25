@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generator Kartu Cetak 10×10 cm — UMKM Desa Mekarmulya (Slot 01–12)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --g-red: #EA4335;
+      --g-yellow: #FBBC05;
+      --g-blue: #4285F4;
+      --g-green: #34A853;
+      --ink: #18181B;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #EAECEF;
+      color: var(--ink);
+    }
+
+    /* Toolbar (disembunyikan saat print) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #FFFFFF;
+      border-bottom: 1px solid #D4D4D8;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+    .toolbar-info h1 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+    .toolbar-info p {
+      margin: 0.15rem 0 0;
+      font-size: 0.8rem;
+      color: #52525B;
+    }
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .url-input {
+      min-width: 280px;
+      height: 40px;
+      padding: 0 0.75rem;
+      border: 1.5px solid #D4D4D8;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+    .btn {
+      height: 40px;
+      padding: 0 1rem;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .btn-refresh {
+      background: #F4F4F5;
+      color: #18181B;
+      border: 1px solid #D4D4D8;
+    }
+    .btn-print {
+      background: #1A73E8;
+      color: #FFFFFF;
+    }
+    .btn-print:hover { background: #1558B0; }
+
+    /* Lembar A3+ Preview (329mm x 483mm muat 3x4 = 12 kartu 100mm x 100mm) */
+    .sheet-wrapper {
+      padding: 1.5rem 1rem 3rem;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+    .a3plus-sheet {
+      width: 329mm;
+      min-height: 483mm;
+      background: #FFFFFF;
+      padding: 12mm 9.5mm;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.14);
+      display: grid;
+      grid-template-columns: repeat(3, 100mm);
+      grid-template-rows: repeat(4, 100mm);
+      gap: 5mm;
+      justify-content: center;
+      align-content: center;
+    }
+
+    /* Kartu Presisi 100mm x 100mm */
+    .sticker-card {
+      position: relative;
+      width: 100mm;
+      height: 100mm;
+      overflow: hidden;
+      border-radius: 4mm;
+      border: 0.25mm dashed #A1A1AA; /* Garis bantu potong */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4.5mm 4.2mm 3.4mm;
+      color: #FFFFFF;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .card-layer {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 1. Logo Google "G" di dalam lingkaran putih solid */
+    .g-circle {
+      width: 13.5mm;
+      height: 13.5mm;
+      border-radius: 50%;
+      background: #FFFFFF;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 1.2mm 3mm rgba(0, 0, 0, 0.2);
+      margin-bottom: 1.8mm;
+    }
+
+    /* 2. 5 Bintang Kuning + Teks Putih Tegas */
+    .stars-row {
+      display: flex;
+      gap: 1.2mm;
+      margin-bottom: 1.4mm;
+      filter: drop-shadow(0 0.5mm 0.8mm rgba(0, 0, 0, 0.28));
+    }
+    .headline-top {
+      font-size: 10.5pt;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      text-shadow: 0 0.6mm 1.5mm rgba(0, 0, 0, 0.35);
+    }
+    .headline-main {
+      font-size: 13.5pt;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      text-shadow: 0 0.6mm 1.5mm rgba(0, 0, 0, 0.35);
+      margin-bottom: 2.5mm;
+    }
+
+    /* 3. Dua Kotak Putih Solid Sejajar (Kontras Tinggi) */
+    .dual-boxes {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3mm;
+      margin-bottom: 2.2mm;
+    }
+    .action-box {
+      background: #FFFFFF;
+      color: #18181B;
+      border-radius: 3.2mm;
+      padding: 2.6mm 2.2mm 2.4mm;
+      height: 41.5mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1.4mm 3.5mm rgba(0, 0, 0, 0.2);
+    }
+    .box-title {
+      font-size: 8.2pt;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #18181B;
+      text-align: center;
+      line-height: 1.1;
+    }
+    .nfc-visual {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      width: 100%;
+    }
+    .qr-holder {
+      width: 30.5mm;
+      height: 30.5mm;
+      display: grid;
+      place-items: center;
+    }
+    .qr-holder img,
+    .qr-holder canvas {
+      width: 30.5mm !important;
+      height: 30.5mm !important;
+      display: block;
+    }
+
+    /* 4. Tag Kecil di Bawah */
+    .slot-footer {
+      background: rgba(24, 24, 27, 0.78);
+      color: #FFFFFF;
+      font-size: 7.4pt;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 1.2mm 3.4mm;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Pengaturan Cetak Presisi A3+ */
+    @page {
+      size: 329mm 483mm;
+      margin: 0;
+    }
+    @media print {
+      body { background: #FFFFFF; }
+      .toolbar { display: none !important; }
+      .sheet-wrapper {
+        padding: 0;
+        overflow: visible;
+      }
+      .a3plus-sheet {
+        box-shadow: none;
+        width: 329mm;
+        height: 483mm;
+        margin: 0;
+      }
+      .sticker-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="toolbar-info">
+      <h1>Generator Stiker NFC + QR (10×10 cm • 12 Slot A3+)</h1>
+      <p>Desa Mekarmulya, Kertajati, Majalengka — Atur kertas ke <strong>A3+ (329×483 mm)</strong>, Skala <strong>100%</strong>, &amp; aktifkan <strong>Background Graphics</strong>.</p>
+    </div>
+    <div class="toolbar-controls">
+      <input id="baseUrlInput" class="url-input" type="url" aria-label="Base URL GitHub Pages">
+      <button id="regenBtn" class="btn btn-refresh" type="button">Perbarui QR</button>
+      <button id="printBtn" class="btn btn-print" type="button">Cetak / Simpan PDF</button>
+    </div>
+  </header>
+
+  <div class="sheet-wrapper">
+    <section id="sheet" class="a3plus-sheet" aria-label="Lembar Cetak 12 Kartu UMKM"></section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI BASE URL GITHUB PAGES (Ganti sebelum cetak permanen!)
+    // Contoh: "https://username.github.io/umkm-mekarmulya/?slot="
+    // =========================================================================
+    const BASE_URL = "https://zilalfunso.github.io/umkm-mekarmulya/?slot=";
+    const TOTAL_SLOTS = 12;
+    // =========================================================================
+
+    const sheetEl = document.getElementById("sheet");
+    const baseUrlInput = document.getElementById("baseUrlInput");
+    const regenBtn = document.getElementById("regenBtn");
+    const printBtn = document.getElementById("printBtn");
+
+    baseUrlInput.value = BASE_URL;
+
+    const GOOGLE_G_SVG = `
+      <svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59a14.5 14.5 0 0 1 0-9.18l-7.98-6.19a24.0 24.0 0 0 0 0 21.56l7.98-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+    `;
+
+    const STAR_SVG = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="#FBBC05" stroke="#FFFFFF" stroke-width="0.9" aria-hidden="true">
+        <path d="M12 2.4l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.3l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95z"/>
+      </svg>
+    `;
+
+    const NFC_PHONE_SVG = `
+      <svg width="78" height="78" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+        <!-- Gelombang NFC di bagian atas/kanan HP -->
+        <path d="M55 24c7.2 5.2 11.5 13.4 11.5 22.5S62.2 63.8 55 69" stroke="#4285F4" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M64 16c10.5 7.5 16.8 18.8 16.8 30.5S74.5 69.5 64 77" stroke="#34A853" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M47 32c4.2 3.2 6.8 8.3 6.8 14.5S51.2 57.8 47 61" stroke="#EA4335" stroke-width="4.2" stroke-linecap="round"/>
+        <!-- Bodi Smartphone -->
+        <rect x="13" y="16" width="32" height="62" rx="6.5" fill="#18181B"/>
+        <rect x="17" y="22" width="24" height="48" rx="2.5" fill="#F4F4F5"/>
+        <rect x="24" y="18.5" width="10" height="1.8" rx="0.9" fill="#52525B"/>
+        <circle cx="29" cy="74" r="1.8" fill="#A1A1AA"/>
+        <!-- Ikon Tap / NFC kecil di layar -->
+        <circle cx="29" cy="46" r="7" fill="#1A73E8" fill-opacity="0.14"/>
+        <path d="M26 42.5c2 1.8 2 5.2 0 7M30 39.5c3.4 3.2 3.4 9.8 0 13" stroke="#1A73E8" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    const BG_COLORBLOCK_SVG = `
+      <svg class="bg-svg" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true">
+        <!-- 4 Warna Google Color-Blocking Tajam -->
+        <rect x="0" y="0" width="200" height="200" fill="#EA4335"/>
+        <rect x="200" y="0" width="200" height="200" fill="#4285F4"/>
+        <rect x="0" y="200" width="200" height="200" fill="#FBBC05"/>
+        <rect x="200" y="200" width="200" height="200" fill="#34A853"/>
+        <!-- Geometri diagonal halus agar terasa modern & rapi saat cetak -->
+        <polygon points="0,0 400,0 400,152 0,188" fill="#18181B" fill-opacity="0.14"/>
+        <circle cx="200" cy="48" r="115" fill="#FFFFFF" fill-opacity="0.08"/>
+      </svg>
+    `;
+
+    function renderCards(baseUrl) {
+      sheetEl.innerHTML = "";
+      const cleanBase = (baseUrl || BASE_URL).trim();
+
+      for (let i = 1; i <= TOTAL_SLOTS; i++) {
+        const slot = String(i).padStart(2, "0");
+        const fullUrl = cleanBase + slot;
+
+        const card = document.createElement("article");
+        card.className = "sticker-card";
+        card.innerHTML = `
+          ${BG_COLORBLOCK_SVG}
+          <div class="card-layer">
+            <div class="g-circle">${GOOGLE_G_SVG}</div>
+            <div class="stars-row">${STAR_SVG.repeat(5)}</div>
+            <div class="headline-top">Bantu Kami</div>
+            <div class="headline-main">Dengan Google Review</div>
+          </div>
+
+          <div class="card-layer">
+            <div class="dual-boxes">
+              <div class="action-box">
+                <div class="box-title">TEMPELKAN HP</div>
+                <div class="nfc-visual">${NFC_PHONE_SVG}</div>
+              </div>
+              <div class="action-box">
+                <div class="box-title">SCAN QR</div>
+                <div id="qr-${slot}" class="qr-holder" title="${fullUrl}"></div>
+              </div>
+            </div>
+            <div class="slot-footer">UMKM Desa Mekarmulya • ID #${slot}</div>
+          </div>
+        `;
+
+        sheetEl.appendChild(card);
+
+        new QRCode(document.getElementById(`qr-${slot}`), {
+          text: fullUrl,
+          width: 220,
+          height: 220,
+          colorDark: "#18181B",
+          colorLight: "#FFFFFF",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+    }
+
+    renderCards(BASE_URL);
+
+    regenBtn.addEventListener("click", () => renderCards(baseUrlInput.value));
+    baseUrlInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") renderCards(baseUrlInput.value);
+    });
+    printBtn.addEventListener("click", () => window.print());
+  </script>
+</body>
+</html>
