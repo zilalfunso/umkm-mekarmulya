@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Generator Kartu Cetak 10×10 cm — UMKM Desa Mekarmulya (Slot 01–12)</title>
+  <link rel="icon" type="image/png" href="logo-kkn-mekarmulya.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -173,15 +174,15 @@
       pointer-events: none;
     }
     .kkn-logo-badge {
-      width: 10mm;
-      height: 10mm;
+      width: 13mm;
+      height: 13mm;
       border-radius: 50%;
       background: #FFFFFF;
       display: grid;
       place-items: center;
       overflow: hidden;
-      padding: 0.8mm;
-      box-shadow: 0 1mm 2.5mm rgba(0, 0, 0, 0.24);
+      padding: 1mm;
+      box-shadow: 0 1.2mm 2.8mm rgba(0, 0, 0, 0.25);
     }
     .kkn-logo-badge img {
       width: 100%;
@@ -348,7 +349,8 @@
     // Contoh: "https://username.github.io/umkm-mekarmulya/?slot="
     // =========================================================================
     const BASE_URL = "https://zilalfunso.github.io/umkm-mekarmulya/?slot=";
-    const DEFAULT_KKN_LABEL = "KKN UNSAP 2026 • UMKM Desa Mekarmulya";
+    const DEFAULT_KKN_LABEL = "KKN Desa Mekarmulya • Kertajati, Majalengka";
+    const DEFAULT_LOGO_SRC = "logo-kkn-mekarmulya.png";
     const TOTAL_SLOTS = 12;
     // =========================================================================
 
@@ -421,9 +423,7 @@
       sheetEl.innerHTML = "";
       const cleanBase = (baseUrl || BASE_URL).trim();
       const cleanLabel = (kknLabel || DEFAULT_KKN_LABEL).trim();
-      const logoMarkup = customLogoDataUrl
-        ? `<img src="${customLogoDataUrl}" alt="Logo KKN">`
-        : DEFAULT_KKN_EMBLEM_SVG;
+      const logoMarkup = `<img src="${customLogoDataUrl || DEFAULT_LOGO_SRC}" alt="Logo KKN Desa Mekarmulya">`;
 
       for (let i = 1; i <= TOTAL_SLOTS; i++) {
         const slot = String(i).padStart(2, "0");

@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>UMKM Desa Mekarmulya — Kartu Digital NFC & QR</title>
+  <link rel="icon" type="image/png" href="logo-kkn-mekarmulya.png">
   <meta name="description" content="Direktori & Kartu Digital NFC + QR UMKM Desa Mekarmulya, Kertajati, Majalengka — Program KKN Teknik Informatika.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -98,16 +99,14 @@
       color: var(--ink-muted);
       letter-spacing: 0.01em;
     }
-    .brand-dot {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: var(--brand);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 0.85rem;
-      font-weight: 800;
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      object-fit: contain;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      padding: 2px;
       flex-shrink: 0;
     }
     .slot-pill {
@@ -552,10 +551,10 @@
   <header class="top-bar">
     <div class="top-bar-inner">
       <a class="brand-mark" href="./">
-        <span class="brand-dot" aria-hidden="true">M</span>
+        <img class="brand-logo" src="logo-kkn-mekarmulya.png" alt="Logo KKN Desa Mekarmulya">
         <span>
           UMKM Mekarmulya
-          <span class="brand-sub">KKN UNSAP 2026 • Informatika</span>
+          <span class="brand-sub">KKN Desa Mekarmulya • Kertajati</span>
         </span>
       </a>
       <span id="slotBadge" class="slot-pill">Direktori Desa</span>
