@@ -58,14 +58,28 @@
       gap: 0.55rem;
     }
     .url-input {
-      min-width: 280px;
+      min-width: 240px;
       height: 40px;
       padding: 0 0.75rem;
       border: 1.5px solid #D4D4D8;
       border-radius: 8px;
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
+    .kkn-input {
+      min-width: 210px;
+      height: 40px;
+      padding: 0 0.75rem;
+      border: 1.5px solid #D4D4D8;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.84rem;
+    }
+    .btn-upload {
+      background: #0F766E;
+      color: #FFFFFF;
+    }
+    .btn-upload:hover { background: #115E59; }
     .btn {
       height: 40px;
       padding: 0 1rem;
@@ -144,6 +158,46 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+    }
+
+    /* Pojok Atas Kartu: Logo KKN (Kiri) + ID Slot (Kanan) */
+    .card-top-corners {
+      position: absolute;
+      top: 3.2mm;
+      left: 3.4mm;
+      right: 3.4mm;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .kkn-logo-badge {
+      width: 10mm;
+      height: 10mm;
+      border-radius: 50%;
+      background: #FFFFFF;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 0.8mm;
+      box-shadow: 0 1mm 2.5mm rgba(0, 0, 0, 0.24);
+    }
+    .kkn-logo-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .slot-id-chip {
+      background: rgba(24, 24, 27, 0.82);
+      color: #FFFFFF;
+      font-size: 7.2pt;
+      font-weight: 800;
+      padding: 1mm 2.5mm;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
     }
 
     /* 1. Logo Google "G" di dalam lingkaran putih solid */
@@ -273,8 +327,13 @@
       <p>Desa Mekarmulya, Kertajati, Majalengka — Atur kertas ke <strong>A3+ (329×483 mm)</strong>, Skala <strong>100%</strong>, &amp; aktifkan <strong>Background Graphics</strong>.</p>
     </div>
     <div class="toolbar-controls">
-      <input id="baseUrlInput" class="url-input" type="url" aria-label="Base URL GitHub Pages">
-      <button id="regenBtn" class="btn btn-refresh" type="button">Perbarui QR</button>
+      <input id="baseUrlInput" class="url-input" type="url" aria-label="Base URL GitHub Pages" title="URL GitHub Pages">
+      <input id="kknLabelInput" class="kkn-input" type="text" aria-label="Teks Nama KKN di Kartu" title="Teks Nama KKN di bawah kartu">
+      <label class="btn btn-upload" for="logoFileInput" title="Upload Logo KKN / UNSAP (PNG/JPG)">
+        Upload Logo KKN
+      </label>
+      <input id="logoFileInput" type="file" accept="image/*" hidden>
+      <button id="regenBtn" class="btn btn-refresh" type="button">Perbarui Kartu</button>
       <button id="printBtn" class="btn btn-print" type="button">Cetak / Simpan PDF</button>
     </div>
   </header>
@@ -289,15 +348,29 @@
     // Contoh: "https://username.github.io/umkm-mekarmulya/?slot="
     // =========================================================================
     const BASE_URL = "https://zilalfunso.github.io/umkm-mekarmulya/?slot=";
+    const DEFAULT_KKN_LABEL = "KKN UNSAP 2026 • UMKM Desa Mekarmulya";
     const TOTAL_SLOTS = 12;
     // =========================================================================
 
     const sheetEl = document.getElementById("sheet");
     const baseUrlInput = document.getElementById("baseUrlInput");
+    const kknLabelInput = document.getElementById("kknLabelInput");
+    const logoFileInput = document.getElementById("logoFileInput");
     const regenBtn = document.getElementById("regenBtn");
     const printBtn = document.getElementById("printBtn");
 
     baseUrlInput.value = BASE_URL;
+    kknLabelInput.value = DEFAULT_KKN_LABEL;
+    let customLogoDataUrl = null;
+
+    const DEFAULT_KKN_EMBLEM_SVG = `
+      <svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="19" fill="#0F766E"/>
+        <circle cx="20" cy="20" r="16.5" fill="none" stroke="#CCFBF1" stroke-width="1.4" stroke-dasharray="2.5 1.8"/>
+        <text x="20" y="18.5" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="800">KKN</text>
+        <text x="20" y="27.5" text-anchor="middle" fill="#CCFBF1" font-family="Plus Jakarta Sans, sans-serif" font-size="6.4" font-weight="700">UNSAP</text>
+      </svg>
+    `;
 
     const GOOGLE_G_SVG = `
       <svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true">
@@ -344,9 +417,13 @@
       </svg>
     `;
 
-    function renderCards(baseUrl) {
+    function renderCards(baseUrl, kknLabel) {
       sheetEl.innerHTML = "";
       const cleanBase = (baseUrl || BASE_URL).trim();
+      const cleanLabel = (kknLabel || DEFAULT_KKN_LABEL).trim();
+      const logoMarkup = customLogoDataUrl
+        ? `<img src="${customLogoDataUrl}" alt="Logo KKN">`
+        : DEFAULT_KKN_EMBLEM_SVG;
 
       for (let i = 1; i <= TOTAL_SLOTS; i++) {
         const slot = String(i).padStart(2, "0");
@@ -356,6 +433,10 @@
         card.className = "sticker-card";
         card.innerHTML = `
           ${BG_COLORBLOCK_SVG}
+          <div class="card-top-corners">
+            <div class="kkn-logo-badge">${logoMarkup}</div>
+            <div class="slot-id-chip">ID #${slot}</div>
+          </div>
           <div class="card-layer">
             <div class="g-circle">${GOOGLE_G_SVG}</div>
             <div class="stars-row">${STAR_SVG.repeat(5)}</div>
@@ -374,7 +455,7 @@
                 <div id="qr-${slot}" class="qr-holder" title="${fullUrl}"></div>
               </div>
             </div>
-            <div class="slot-footer">UMKM Desa Mekarmulya • ID #${slot}</div>
+            <div class="slot-footer">${cleanLabel}</div>
           </div>
         `;
 
@@ -391,11 +472,21 @@
       }
     }
 
-    renderCards(BASE_URL);
+    renderCards(BASE_URL, DEFAULT_KKN_LABEL);
 
-    regenBtn.addEventListener("click", () => renderCards(baseUrlInput.value));
-    baseUrlInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") renderCards(baseUrlInput.value);
+    const refresh = () => renderCards(baseUrlInput.value, kknLabelInput.value);
+    regenBtn.addEventListener("click", refresh);
+    baseUrlInput.addEventListener("keydown", (e) => { if (e.key === "Enter") refresh(); });
+    kknLabelInput.addEventListener("keydown", (e) => { if (e.key === "Enter") refresh(); });
+    logoFileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        customLogoDataUrl = reader.result;
+        refresh();
+      };
+      reader.readAsDataURL(file);
     });
     printBtn.addEventListener("click", () => window.print());
   </script>
