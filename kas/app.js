@@ -1413,14 +1413,30 @@ function exportTransactionsCsv() {
     showToast('Belum ada transaksi untuk diekspor.');
     return;
   }
-  const header = ['Tanggal', 'Jenis', 'Minggu', 'Kategori', 'Nominal', 'Sumber', 'Keterangan'];
+  const header = ['Hari & Tanggal', 'Jenis', 'Minggu', 'Kategori', 'Pemakai / Penyetor', 'Nominal', 'Sumber', 'Keterangan'];
   const lines = [header.join(';')];
   for (const t of state.transactions) {
     const descClean = `"${String(t.description || '').replace(/"/g, '""')}"`;
-    lines.push([t.date, t.type === 'in' ? 'Pemasukan' : 'Pengeluaran', `Minggu ${t.week}`, t.category, t.amount, t.source || 'Web', descClean].join(';'));
+    const picClean = `"${String(t.pic || '-').replace(/"/g, '""')}"`;
+    lines.push([
+      `"${formatDateId(t.date)}"`,
+      t.type === 'in' ? 'Pemasukan' : 'Pengeluaran',
+      `Minggu ${t.week}`,
+      t.category,
+      picClean,
+      t.amount,
+      t.source || 'Web',
+      descClean,
+    ].join(';'));
   }
+  const totals = computeTotals();
+  lines.push('');
+  lines.push(['TOTAL PEMASUKAN', '', '', '', '', totals.totalIn, '', ''].join(';'));
+  lines.push(['TOTAL PENGELUARAN', '', '', '', '', totals.totalOut, '', ''].join(';'));
+  lines.push(['SISA SALDO', '', '', '', '', totals.balance, '', ''].join(';'));
+
   const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-  downloadBlob(blob, `KasKKN_Mutasi_${getTodayIso()}.csv`);
+  downloadBlob(blob, `KasKKN_105_Mekarmulya_${getTodayIso()}.csv`);
   showToast('File CSV siap dibuka di Excel.');
 }
 
@@ -1673,6 +1689,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('btn-print-lpj').addEventListener('click', () => window.print());
   document.getElementById('btn-export-csv').addEventListener('click', exportTransactionsCsv);
+  const btnCsvHome = document.getElementById('btn-export-csv-home');
+  if (btnCsvHome) btnCsvHome.addEventListener('click', exportTransactionsCsv);
 
   // Telegram Simulator Welcome + Submit
   appendTgBubble(
