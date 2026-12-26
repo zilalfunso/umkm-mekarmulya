@@ -3,6 +3,9 @@
 // Native ES6+ JS · Zero external CDN dependencies · Accessible & Offline-Ready
 // ============================================================================
 
+const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzjr6j_4NJMWeBCeps3Uu2yL8851EDImvVd1ey0UO8_9hCJr894ZrqgYnAfZmER8sGa/exec';
+const DEFAULT_BOT_USERNAME = '@KasKKN105Mekarmulya_bot';
+
 const STORAGE_KEY = 'kaskkn_state_v1';
 const THEME_KEY = 'kaskkn_theme_v1';
 
@@ -134,8 +137,8 @@ function buildSampleState() {
       village: 'Desa Mekarmulya, Kertajati, Majalengka',
       treasurer: 'Bendahara Kelompok 105',
       weeklyDues: 20000,
-      gasUrl: '',
-      botUsername: '',
+      gasUrl: DEFAULT_GAS_URL,
+      botUsername: DEFAULT_BOT_USERNAME,
     },
     transactions: sampleTxs,
     members: sampleMembers,
@@ -173,6 +176,9 @@ function loadState() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && Array.isArray(parsed.transactions) && Array.isArray(parsed.members)) {
+        parsed.settings = parsed.settings || {};
+        if (!parsed.settings.gasUrl) parsed.settings.gasUrl = DEFAULT_GAS_URL;
+        if (!parsed.settings.botUsername) parsed.settings.botUsername = DEFAULT_BOT_USERNAME;
         return parsed;
       }
     }
