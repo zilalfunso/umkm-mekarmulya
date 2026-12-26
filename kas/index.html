@@ -1,672 +1,598 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kas KKN 105 · Desa Mekarmulya</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KasKKN Kelompok 105 · Desa Mekarmulya</title>
   <link rel="icon" type="image/png" href="logo-kkn-mekarmulya.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --paper: #F6F4EE;
-      --surface: #FFFFFF;
-      --surface-alt: #EFECE3;
-      --ink: #171717;
-      --muted: #5C5B57;
-      --line: #E3DDD1;
-      --forest: #14452F;
-      --forest-hover: #0F3524;
-      --forest-tint: #E7F3EC;
-      --in-color: #157347;
-      --in-tint: #E6F4EC;
-      --out-color: #B83227;
-      --out-tint: #FCECEB;
-      --amber: #B47209;
-      --amber-tint: #FEF4DF;
-      --r-lg: 20px;
-      --r-md: 14px;
-      --r-sm: 10px;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100dvh;
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: var(--paper);
-      color: var(--ink);
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .num { font-variant-numeric: tabular-nums; }
-
-    /* Top Header */
-    .topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--line);
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
-    .topbar-inner {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 0.7rem 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      min-width: 0;
-    }
-    .brand img {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      padding: 2px;
-      background: #fff;
-      object-fit: contain;
-      flex-shrink: 0;
-    }
-    .brand-title {
-      font-weight: 800;
-      font-size: 0.98rem;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-    }
-    .brand-sub {
-      font-size: 0.74rem;
-      color: var(--muted);
-      font-weight: 500;
-    }
-    .mode-pill {
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 0.3rem 0.7rem;
-      border-radius: 999px;
-      background: var(--forest-tint);
-      color: var(--forest);
-      white-space: nowrap;
-    }
-    .mode-pill.readonly {
-      background: var(--amber-tint);
-      color: var(--amber);
-    }
-
-    main {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 1.1rem 1rem 4rem;
-    }
-
-    /* Hero Balance Card */
-    .balance-card {
-      background: var(--forest);
-      color: #FFFFFF;
-      border-radius: var(--r-lg);
-      padding: 1.35rem 1.35rem 1.2rem;
-      margin-bottom: 1rem;
-    }
-    .balance-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .balance-label {
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: #BFE3CE;
-    }
-    .live-badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #DCFCE7;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-    .live-badge::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #4ADE80;
-    }
-    .balance-amount {
-      font-size: clamp(1.85rem, 6vw, 2.4rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-      margin: 0.35rem 0 1rem;
-    }
-    .flow-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.65rem;
-      padding-top: 0.85rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.16);
-    }
-    .flow-box {
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: var(--r-sm);
-      padding: 0.65rem 0.8rem;
-    }
-    .flow-lbl {
-      font-size: 0.74rem;
-      color: #D2EBDD;
-      font-weight: 600;
-    }
-    .flow-val {
-      font-size: 1.02rem;
-      font-weight: 800;
-      margin-top: 0.12rem;
-    }
-
-    .quick-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.65rem;
-      margin-top: 0.95rem;
-    }
-    .btn {
-      min-height: 44px;
-      padding: 0.65rem 1rem;
-      border-radius: var(--r-sm);
-      border: 1px solid transparent;
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-      transition: background 0.14s ease, transform 0.1s ease;
-    }
-    .btn:active { transform: scale(0.985); }
-    .btn-in {
-      background: #FFFFFF;
-      color: var(--forest);
-    }
-    .btn-in:hover { background: #F0F9F4; }
-    .btn-out {
-      background: rgba(255, 255, 255, 0.14);
-      color: #FFFFFF;
-      border-color: rgba(255, 255, 255, 0.28);
-    }
-    .btn-out:hover { background: rgba(255, 255, 255, 0.22); }
-    .btn-primary {
-      background: var(--forest);
-      color: #FFFFFF;
-    }
-    .btn-primary:hover { background: var(--forest-hover); }
-    .btn-outline {
-      background: var(--surface);
-      color: var(--ink);
-      border-color: var(--line);
-    }
-    .btn-outline:hover { background: var(--surface-alt); }
-
-    /* Clean 3-Tab Switcher */
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: var(--surface-alt);
-      border: 1px solid var(--line);
-      border-radius: var(--r-md);
-      padding: 4px;
-      gap: 4px;
-      margin-bottom: 1rem;
-    }
-    .tab-btn {
-      min-height: 40px;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--surface);
-      color: var(--ink);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    }
-
-    /* Section Cards */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--r-lg);
-      padding: 1.15rem;
-      margin-bottom: 0.9rem;
-    }
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-bottom: 0.85rem;
-    }
-    .card-title {
-      margin: 0;
-      font-size: 0.98rem;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-    }
-    .card-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    /* Simple Bar Chart */
-    .chart-wrap {
-      width: 100%;
-    }
-    .chart-legend {
-      display: flex;
-      gap: 1rem;
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 0.5rem;
-    }
-    .dot {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 3px;
-      margin-right: 0.3rem;
-    }
-
-    /* Filter Pills */
-    .filter-row {
-      display: flex;
-      gap: 0.4rem;
-      margin-bottom: 0.75rem;
-      flex-wrap: wrap;
-    }
-    .pill {
-      min-height: 34px;
-      padding: 0.25rem 0.75rem;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--paper);
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .pill.active {
-      background: var(--ink);
-      color: #FFFFFF;
-      border-color: var(--ink);
-    }
-
-    /* Transaction Ledger */
-    .tx-list {
-      display: flex;
-      flex-direction: column;
-    }
-    .tx-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      padding: 0.8rem 0;
-      border-top: 1px solid var(--line);
-    }
-    .tx-row:first-child { border-top: none; padding-top: 0.2rem; }
-    .tx-left { min-width: 0; }
-    .tx-desc {
-      font-weight: 700;
-      font-size: 0.92rem;
-      color: var(--ink);
-      word-break: break-word;
-    }
-    .tx-meta {
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-top: 0.15rem;
-    }
-    .tx-right {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-shrink: 0;
-    }
-    .tx-amt {
-      font-weight: 800;
-      font-size: 0.92rem;
-      white-space: nowrap;
-    }
-    .tx-amt.in { color: var(--in-color); }
-    .tx-amt.out { color: var(--out-color); }
-    .icon-del {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: var(--paper);
-      color: var(--muted);
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .icon-del:hover { color: var(--out-color); border-color: #F5C2BE; background: var(--out-tint); }
-
-    /* Dues Matrix */
-    .dues-table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
-    }
-    th, td {
-      padding: 0.65rem 0.5rem;
-      border-bottom: 1px solid var(--line);
-      text-align: center;
-    }
-    th {
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      font-weight: 800;
-    }
-    td:first-child, th:first-child { text-align: left; }
-    .check-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      border: 1.5px solid var(--line);
-      background: var(--paper);
-      color: transparent;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .check-btn.paid {
-      background: var(--in-color);
-      border-color: var(--in-color);
-      color: #FFFFFF;
-    }
-    .check-btn:disabled { cursor: default; opacity: 0.85; }
-
-    /* Forms & Dialog */
-    .add-member-row {
-      display: flex;
-      gap: 0.5rem;
-      margin-bottom: 0.9rem;
-    }
-    input, select {
-      width: 100%;
-      min-height: 44px;
-      padding: 0.6rem 0.8rem;
-      border-radius: var(--r-sm);
-      border: 1.5px solid var(--line);
-      background: var(--paper);
-      font-family: inherit;
-      font-size: 0.92rem;
-      color: var(--ink);
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--forest);
-      background: #FFFFFF;
-    }
-    label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 700;
-      margin-bottom: 0.3rem;
-      color: var(--ink);
-    }
-    .field { margin-bottom: 0.85rem; }
-
-    dialog {
-      width: min(460px, calc(100% - 1.5rem));
-      border: 1px solid var(--line);
-      border-radius: var(--r-lg);
-      padding: 1.35rem;
-      background: var(--surface);
-      color: var(--ink);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
-    }
-    dialog::backdrop { background: rgba(23, 23, 23, 0.45); }
-    .dialog-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1rem;
-    }
-    .dialog-head h2 { margin: 0; font-size: 1.1rem; font-weight: 800; }
-    .dialog-actions {
-      display: grid;
-      grid-template-columns: 1fr 1.4fr;
-      gap: 0.6rem;
-      margin-top: 1rem;
-    }
-
-    .empty {
-      text-align: center;
-      padding: 2rem 1rem;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 1.25rem;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--ink);
-      color: #FFFFFF;
-      padding: 0.65rem 1.1rem;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      z-index: 80;
-    }
-    .toast.show { opacity: 1; }
-
-    .hidden { display: none !important; }
-
-    @media print {
-      .topbar, .tabs, .quick-actions, .filter-row, .icon-del, .add-member-row, #tab-tools { display: none !important; }
-      body { background: #fff; }
-      .balance-card { background: #fff; color: #000; border: 1.5px solid #000; }
-      .balance-label, .flow-lbl { color: #333; }
-      .flow-box { border: 1px solid #ccc; }
-    }
-  </style>
+  <meta name="description" content="Buku kas keuangan KKN dengan grafik arus kas, matriks iuran anggota, cetak LPJ, dan sinkronisasi Bot Telegram.">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <img src="logo-kkn-mekarmulya.png" alt="Logo KKN Desa Mekarmulya">
-        <div>
-          <div class="brand-title">Kas KKN Kelompok 105</div>
-          <div class="brand-sub">Desa Mekarmulya • Kertajati, Majalengka</div>
-        </div>
-      </div>
-      <span id="modeBadge" class="mode-pill">Bendahara</span>
-    </div>
-  </header>
+  <a href="#main-content" class="skip-link visually-hidden">Lewati ke konten utama</a>
 
-  <main>
-    <!-- Hero Saldo -->
-    <section class="balance-card">
-      <div class="balance-top">
-        <span class="balance-label">Saldo Kas Saat Ini</span>
-        <span class="live-badge">Sinkron Live</span>
-      </div>
-      <div class="balance-amount num" id="saldoVal">Rp 0</div>
-
-      <div class="flow-grid">
-        <div class="flow-box">
-          <div class="flow-lbl">↑ Total Masuk</div>
-          <div class="flow-val num" id="masukVal">Rp 0</div>
+  <div class="app-shell">
+    <!-- Desktop & Tablet Sidebar Navigation -->
+    <aside class="sidebar" id="app-sidebar" aria-label="Navigasi aplikasi">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true" style="background:#fff;padding:3px;border-radius:10px;overflow:hidden;">
+          <img src="logo-kkn-mekarmulya.png" alt="Logo KKN Desa Mekarmulya" style="width:100%;height:100%;object-fit:contain;display:block;">
         </div>
-        <div class="flow-box">
-          <div class="flow-lbl">↓ Total Keluar</div>
-          <div class="flow-val num" id="keluarVal">Rp 0</div>
+        <div class="brand-text">
+          <span class="brand-name">KasKKN 105</span>
+          <span class="brand-sub" id="sidebar-group-label">Desa Mekarmulya</span>
         </div>
       </div>
 
-      <div id="bendaharaActions" class="quick-actions">
-        <button class="btn btn-in" id="openInBtn" type="button">+ Catat Masuk</button>
-        <button class="btn btn-out" id="openOutBtn" type="button">− Catat Keluar</button>
-      </div>
-    </section>
+      <nav class="primary-nav" aria-label="Utama">
+        <p class="nav-group-label">Pembukuan</p>
+        <ul class="nav-list">
+          <li>
+            <a href="#ringkasan" class="nav-link" data-view="ringkasan" aria-current="page">
+              <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/>
+              </svg>
+              <span>Ringkasan &amp; Grafik</span>
+            </a>
+          </li>
+          <li>
+            <a href="#transaksi" class="nav-link" data-view="transaksi">
+              <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 14h6"/>
+              </svg>
+              <span>Mutasi Kas</span>
+            </a>
+          </li>
+          <li>
+            <a href="#iuran" class="nav-link" data-view="iuran">
+              <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M17 11l2 2 4-4"/>
+              </svg>
+              <span>Iuran Anggota</span>
+            </a>
+          </li>
+        </ul>
 
-    <!-- 3 Tab Sederhana -->
-    <nav class="tabs" aria-label="Menu Kas">
-      <button class="tab-btn active" data-tab="mutasi" type="button">Mutasi &amp; Grafik</button>
-      <button class="tab-btn" data-tab="iuran" type="button">Iuran Anggota</button>
-      <button class="tab-btn" data-tab="tools" type="button">Rekap &amp; Bot</button>
-    </nav>
+        <p class="nav-group-label">Integrasi &amp; Kontrol</p>
+        <ul class="nav-list">
+          <li>
+            <a href="#telegram" class="nav-link" data-view="telegram">
+              <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 4L3 11l6 2.5L17 8l-6 7.5L17 20l4-16z"/>
+              </svg>
+              <span>Bot Telegram</span>
+            </a>
+          </li>
+          <li>
+            <a href="#pengaturan" class="nav-link" data-view="pengaturan">
+              <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+              <span>Pengaturan</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
 
-    <!-- TAB 1: MUTASI & GRAFIK -->
-    <section id="tab-mutasi">
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">Grafik Arus Kas Mingguan</h2>
-          <span class="card-sub">Minggu 1 – 4</span>
-        </div>
-        <div class="chart-legend">
-          <span><i class="dot" style="background:var(--in-color)"></i>Pemasukan</span>
-          <span><i class="dot" style="background:var(--out-color)"></i>Pengeluaran</span>
-        </div>
-        <div id="chartArea" class="chart-wrap"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">Riwayat Transaksi</h2>
-          <span class="card-sub num" id="txCount">0 catatan</span>
-        </div>
-        <div class="filter-row">
-          <button class="pill active" data-txf="all" type="button">Semua</button>
-          <button class="pill" data-txf="in" type="button">Pemasukan</button>
-          <button class="pill" data-txf="out" type="button">Pengeluaran</button>
-        </div>
-        <div id="txList" class="tx-list">
-          <div class="empty">Memuat buku kas…</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: IURAN ANGGOTA -->
-    <section id="tab-iuran" class="hidden">
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">Ceklis Iuran Mingguan</h2>
-          <span class="card-sub num" id="duesRateLabel">Rp 20.000 / minggu</span>
-        </div>
-        <form id="addMemberForm" class="add-member-row">
-          <input id="memberNameInput" type="text" placeholder="Tambah nama anggota KKN…" required maxlength="40">
-          <button class="btn btn-primary" type="submit" style="white-space:nowrap;">+ Tambah</button>
-        </form>
-        <div class="dues-table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Nama Anggota</th>
-                <th>M1</th>
-                <th>M2</th>
-                <th>M3</th>
-                <th>M4</th>
-                <th id="thDelCol"></th>
-              </tr>
-            </thead>
-            <tbody id="duesBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: REKAP, CETAK & TELEGRAM -->
-    <section id="tab-tools" class="hidden">
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">Bagikan &amp; Laporan LPJ</h2>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:0.6rem;">
-          <button class="btn btn-primary" id="copyWaBtn" type="button">Salin Rekap Kas ke WhatsApp</button>
-          <button class="btn btn-outline" id="copyMemberLinkBtn" type="button">Salin Link Transparansi Anggota (Read-Only)</button>
-          <button class="btn btn-outline" id="printBtn" type="button">Cetak / Simpan PDF LPJ</button>
-        </div>
-      </div>
-
-      <div class="card" id="settingsCard">
-        <div class="card-head">
-          <h2 class="card-title">Pengaturan Kas &amp; Bot Telegram</h2>
-        </div>
-        <form id="settingsForm">
-          <div class="field">
-            <label for="duesInput">Nominal Iuran per Minggu (Rp)</label>
-            <input id="duesInput" type="number" min="1000" step="1000" value="20000" required>
+      <div class="sidebar-footer">
+        <div class="sync-status-card" id="sync-status-box">
+          <div class="sync-status-row">
+            <span class="status-dot" id="sync-dot" aria-hidden="true"></span>
+            <span class="sync-status-text" id="sync-status-label">Penyimpanan Lokal</span>
           </div>
-          <div class="field">
-            <label for="gasUrlInput">URL Web App Google Apps Script (Opsional — Bot Telegram)</label>
-            <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec">
-          </div>
-          <button class="btn btn-primary" type="submit" style="width:100%;">Simpan Pengaturan</button>
-        </form>
+          <p class="sync-meta" id="sync-meta-text">Siap disambungkan ke Google Sheets &amp; Bot Telegram.</p>
+          <button type="button" class="btn btn-secondary btn-sm btn-full" id="btn-sync-now">
+            Sinkronkan Data
+          </button>
+        </div>
       </div>
-    </section>
-  </main>
+    </aside>
 
-  <!-- Modal Catat Transaksi -->
-  <dialog id="txDialog">
-    <div class="dialog-head">
-      <h2 id="txDialogTitle">Catat Pemasukan</h2>
-      <button class="icon-del" id="closeDialogBtn" type="button" aria-label="Tutup">×</button>
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-context">
+          <h1 class="page-title" id="page-heading">Ringkasan Kas KKN</h1>
+          <p class="page-subtitle" id="group-meta-line">Kelompok [Belum Diatur] · Desa [Menunggu Lokasi] · 27 Hari KKN</p>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-ghost" id="btn-role-toggle" aria-pressed="false" title="Ubah antara mode Bendahara dan mode Lihat Saja untuk anggota">
+            <span id="role-toggle-label">Mode: Bendahara</span>
+          </button>
+
+          <button type="button" class="btn btn-icon" id="btn-theme-toggle" aria-pressed="false" aria-label="Aktifkan mode gelap">
+            <svg class="icon-sun" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <svg class="icon-moon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+
+          <button type="button" class="btn btn-primary" id="btn-open-tx-modal">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>Catat Transaksi</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Honest Status Banners: Sample Notice / Loading / Error / Member Readonly -->
+      <div class="banner-stack" aria-live="polite">
+        <div class="notice-banner notice-sample" id="sample-banner" hidden>
+          <div class="notice-body">
+            <strong>Data Simulasi Contoh Aktif:</strong>
+            <span>Angka di bawah ini adalah contoh agar grafik dan bot Telegram bisa langsung dicoba sebelum KKN dimulai.</span>
+          </div>
+          <div class="notice-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-sample">Kosongkan &amp; Mulai Data Asli</button>
+          </div>
+        </div>
+
+        <div class="notice-banner notice-loading" id="loading-banner" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="loading-message">Sedang mengambil data kas terbaru dari server online...</span>
+        </div>
+
+        <div class="notice-banner notice-error" id="error-banner" role="alert" hidden>
+          <div class="notice-body">
+            <strong>Gagal Sinkronisasi:</strong>
+            <span id="error-message">Tidak dapat terhubung ke endpoint online.</span>
+          </div>
+          <div class="notice-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-retry-sync">Coba Lagi</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-dismiss-error">Tutup</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Print-Only Header for LPJ PDF -->
+      <div class="print-header">
+        <h2 id="print-title">LAPORAN PERTANGGUNGJAWABAN KEUANGAN KKN</h2>
+        <p id="print-subtitle">Kelompok [Belum Diatur] · Desa [Menunggu Lokasi]</p>
+        <p id="print-generated"></p>
+      </div>
+
+      <main id="main-content" tabindex="-1">
+        <!-- VIEW 1: RINGKASAN & GRAFIK -->
+        <section id="view-ringkasan" class="view-section" aria-label="Ringkasan dan Grafik Kas">
+          <!-- Asymmetric Hero Ledger (Focal Point + Quick Breakdown) -->
+          <div class="ledger-hero">
+            <article class="balance-focal">
+              <div class="balance-header">
+                <span class="eyebrow-tag" id="ledger-status-label">Buku Kas Aktif</span>
+                <span class="last-update" id="last-updated-label">Diperbarui lokal</span>
+              </div>
+              <p class="balance-caption">Sisa Saldo Kas Saat Ini</p>
+              <p class="balance-amount" id="stat-saldo">Rp 0</p>
+              <div class="balance-meta-row">
+                <div class="meta-item">
+                  <span class="meta-label">Rasio Tersisa</span>
+                  <strong class="meta-value" id="stat-rasio">0%</strong>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">Iuran Minggu Ini</span>
+                  <strong class="meta-value" id="stat-iuran-progress">0 / 0 lunas</strong>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">Total Transaksi</span>
+                  <strong class="meta-value" id="stat-tx-count">0 catatan</strong>
+                </div>
+              </div>
+            </article>
+
+            <div class="ledger-side-metrics">
+              <article class="flow-card flow-in">
+                <div class="flow-head">
+                  <span class="flow-label">Total Pemasukan</span>
+                  <span class="flow-dir" aria-hidden="true">MASUK</span>
+                </div>
+                <p class="flow-value" id="stat-masuk">Rp 0</p>
+                <p class="flow-foot" id="stat-masuk-foot">Dari iuran kas dan dana masuk lain</p>
+              </article>
+
+              <article class="flow-card flow-out">
+                <div class="flow-head">
+                  <span class="flow-label">Total Pengeluaran</span>
+                  <span class="flow-dir" aria-hidden="true">KELUAR</span>
+                </div>
+                <p class="flow-value" id="stat-keluar">Rp 0</p>
+                <p class="flow-foot" id="stat-keluar-foot">Untuk kebutuhan posko dan proker</p>
+              </article>
+
+              <div class="quick-share-strip">
+                <button type="button" class="btn btn-secondary" id="btn-copy-wa">Salin Rekap ke WA / Tele</button>
+                <button type="button" class="btn btn-secondary" id="btn-print-lpj">Cetak LPJ (PDF)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Empty State for Ringkasan -->
+          <div class="empty-state-panel" id="ringkasan-empty" hidden>
+            <h2>Buku kas masih kosong</h2>
+            <p>Belum ada pemasukan atau pengeluaran yang dicatat. Tambahkan transaksi pertama lewat tombol di atas atau kirim perintah dari Bot Telegram.</p>
+            <div class="empty-actions">
+              <button type="button" class="btn btn-primary" id="btn-empty-add-tx">Catat Transaksi Pertama</button>
+              <button type="button" class="btn btn-secondary" id="btn-empty-load-sample">Muat Data Simulasi Contoh</button>
+            </div>
+          </div>
+
+          <!-- Charts Section (3 Question-Driven Visualizations) -->
+          <div class="charts-layout" id="charts-container">
+            <figure class="chart-panel chart-wide">
+              <div class="chart-head">
+                <div>
+                  <h2 class="chart-title">Berapa arus kas masuk dan keluar tiap minggu KKN?</h2>
+                  <figcaption class="chart-caption">Perbandingan total pemasukan dan pengeluaran per minggu (Minggu 1 sampai 4).</figcaption>
+                </div>
+                <div class="chart-legend" aria-hidden="true">
+                  <span class="legend-item"><i class="swatch swatch-in"></i>Pemasukan</span>
+                  <span class="legend-item"><i class="swatch swatch-out"></i>Pengeluaran</span>
+                </div>
+              </div>
+              <div class="canvas-frame canvas-frame-bar">
+                <canvas id="chart-weekly" aria-label="Grafik batang pemasukan dan pengeluaran kas per minggu"></canvas>
+              </div>
+              <div class="chart-sr-summary" id="chart-weekly-summary"></div>
+            </figure>
+
+            <figure class="chart-panel">
+              <div class="chart-head">
+                <div>
+                  <h2 class="chart-title">Ke pos mana pengeluaran kas paling besar?</h2>
+                  <figcaption class="chart-caption">Proporsi belanja berdasarkan kategori kegiatan dan kebutuhan posko.</figcaption>
+                </div>
+              </div>
+              <div class="donut-layout">
+                <div class="canvas-frame canvas-frame-donut">
+                  <canvas id="chart-category" aria-label="Grafik proporsi pengeluaran per kategori"></canvas>
+                </div>
+                <ul class="category-breakdown-list" id="category-breakdown-list"></ul>
+              </div>
+            </figure>
+
+            <figure class="chart-panel">
+              <div class="chart-head">
+                <div>
+                  <h2 class="chart-title">Bagaimana pergerakan sisa saldo dari awal hingga sekarang?</h2>
+                  <figcaption class="chart-caption">Tren saldo kas kumulatif mengikuti urutan tanggal transaksi.</figcaption>
+                </div>
+              </div>
+              <div class="canvas-frame canvas-frame-line">
+                <canvas id="chart-trend" aria-label="Grafik garis perkembangan saldo kas"></canvas>
+              </div>
+              <div class="chart-sr-summary" id="chart-trend-summary"></div>
+            </figure>
+          </div>
+
+          <!-- Latest Activity Snapshot (5 recent items, links cleanly to full Mutasi) -->
+          <div class="recent-panel" id="recent-panel">
+            <div class="panel-header-row">
+              <div>
+                <h2>5 Mutasi Kas Terbaru</h2>
+                <p class="panel-sub">Catatan terakhir dari web atau perintah Bot Telegram.</p>
+              </div>
+              <a href="#transaksi" class="btn btn-ghost btn-sm nav-jump" data-view="transaksi">Lihat Semua Mutasi</a>
+            </div>
+            <ul class="recent-list" id="recent-tx-list"></ul>
+          </div>
+        </section>
+
+        <!-- VIEW 2: MUTASI KAS -->
+        <section id="view-transaksi" class="view-section" aria-label="Daftar Mutasi Kas" hidden>
+          <div class="section-toolbar">
+            <search class="search-form-wrap">
+              <form id="tx-filter-form" class="filter-bar">
+                <div class="filter-field filter-search">
+                  <label for="filter-q">Cari keterangan atau pencatat</label>
+                  <input type="search" id="filter-q" name="q" placeholder="Contoh: galon, spanduk, atau iuran..." autocomplete="off">
+                </div>
+                <div class="filter-field">
+                  <label for="filter-type">Jenis</label>
+                  <select id="filter-type" name="type">
+                    <option value="all">Semua Jenis</option>
+                    <option value="in">Pemasukan</option>
+                    <option value="out">Pengeluaran</option>
+                  </select>
+                </div>
+                <div class="filter-field">
+                  <label for="filter-week">Minggu</label>
+                  <select id="filter-week" name="week">
+                    <option value="all">Semua Minggu</option>
+                    <option value="1">Minggu 1</option>
+                    <option value="2">Minggu 2</option>
+                    <option value="3">Minggu 3</option>
+                    <option value="4">Minggu 4</option>
+                  </select>
+                </div>
+                <div class="filter-field">
+                  <label for="filter-category">Kategori</label>
+                  <select id="filter-category" name="category">
+                    <option value="all">Semua Kategori</option>
+                    <option value="Iuran Kas">Iuran Kas</option>
+                    <option value="Konsumsi Posko">Konsumsi Posko</option>
+                    <option value="Proker PW1-PW3">Proker PW1-PW3</option>
+                    <option value="Transport & BBM">Transport &amp; BBM</option>
+                    <option value="Perlengkapan & ATK">Perlengkapan &amp; ATK</option>
+                    <option value="Dana Lainnya">Dana Lainnya</option>
+                  </select>
+                </div>
+              </form>
+            </search>
+
+            <div class="toolbar-buttons">
+              <button type="button" class="btn btn-secondary" id="btn-export-csv">Export CSV / Excel</button>
+              <button type="button" class="btn btn-primary" id="btn-tx-view-add">Tambah Mutasi</button>
+            </div>
+          </div>
+
+          <div class="empty-state-panel" id="tx-empty" hidden>
+            <h2 id="tx-empty-title">Belum ada mutasi kas yang cocok</h2>
+            <p id="tx-empty-desc">Tidak ada transaksi untuk filter ini. Coba ubah kata kunci pencarian atau catat transaksi baru.</p>
+            <div class="empty-actions">
+              <button type="button" class="btn btn-secondary" id="btn-reset-filters">Reset Filter</button>
+            </div>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="mutasi-table-caption" class="table-wrapper" id="tx-table-wrapper">
+            <table class="ledger-table">
+              <caption id="mutasi-table-caption" class="visually-hidden">Daftar transaksi pemasukan dan pengeluaran kas KKN</caption>
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <button type="button" class="sort-btn" data-sort="date">Tanggal <span class="sort-ind" aria-hidden="true"></span></button>
+                  </th>
+                  <th scope="col">Keterangan</th>
+                  <th scope="col">Kategori</th>
+                  <th scope="col">Minggu</th>
+                  <th scope="col">Sumber</th>
+                  <th scope="col" class="num-col">
+                    <button type="button" class="sort-btn" data-sort="amount">Nominal <span class="sort-ind" aria-hidden="true"></span></button>
+                  </th>
+                  <th scope="col" class="action-col">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tx-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW 3: IURAN ANGGOTA -->
+        <section id="view-iuran" class="view-section" aria-label="Matriks Iuran Kas Anggota" hidden>
+          <div class="section-toolbar">
+            <div>
+              <h2>Rekap Iuran Wajib Anggota</h2>
+              <p class="panel-sub" id="dues-summary-text">Nominal iuran standar: Rp 20.000 per minggu. Klik tombol minggu pada anggota untuk menandai lunas atau batal.</p>
+            </div>
+            <div class="toolbar-buttons">
+              <button type="button" class="btn btn-secondary" id="btn-copy-unpaid">Salin Daftar Belum Lunas</button>
+              <button type="button" class="btn btn-primary" id="btn-open-member-modal">Tambah Anggota</button>
+            </div>
+          </div>
+
+          <div class="empty-state-panel" id="members-empty" hidden>
+            <h2>Daftar anggota kelompok belum diisi</h2>
+            <p>Tambahkan nama anggota kelompok KKN (25 sampai 26 mahasiswa) agar bendahara bisa melacak iuran minggu 1 hingga minggu 4.</p>
+            <div class="empty-actions">
+              <button type="button" class="btn btn-primary" id="btn-empty-add-member">Tambah Anggota Pertama</button>
+            </div>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="dues-table-caption" class="table-wrapper" id="dues-table-wrapper">
+            <table class="dues-table">
+              <caption id="dues-table-caption" class="visually-hidden">Status pembayaran iuran mingguan anggota kelompok KKN</caption>
+              <thead>
+                <tr>
+                  <th scope="col">No &amp; Nama Anggota</th>
+                  <th scope="col">Minggu 1</th>
+                  <th scope="col">Minggu 2</th>
+                  <th scope="col">Minggu 3</th>
+                  <th scope="col">Minggu 4</th>
+                  <th scope="col" class="num-col">Total Masuk</th>
+                  <th scope="col" class="action-col">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="dues-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW 4: BOT TELEGRAM & SINKRONISASI ONLINE -->
+        <section id="view-telegram" class="view-section" aria-label="Integrasi Bot Telegram dan Sync Online" hidden>
+          <div class="telegram-grid">
+            <!-- Left: Live Interactive Telegram Command Simulator -->
+            <div class="panel-card">
+              <div class="panel-header-row">
+                <div>
+                  <h2>Simulator Perintah Bot Telegram</h2>
+                  <p class="panel-sub">Coba ketik perintah layaknya di chat Telegram. Transaksi langsung masuk ke grafik dan tabel web ini.</p>
+                </div>
+              </div>
+
+              <div class="tg-command-chips" aria-label="Contoh perintah cepat">
+                <button type="button" class="chip-btn" data-cmd="/saldo">/saldo</button>
+                <button type="button" class="chip-btn" data-cmd="/masuk 50000 Iuran kas mingguan posko">/masuk 50000 ...</button>
+                <button type="button" class="chip-btn" data-cmd="/keluar 24000 Beli 2 galon air dan tisu">/keluar 24000 ...</button>
+                <button type="button" class="chip-btn" data-cmd="/lunas Anggota 03 m2">/lunas Anggota 03 m2</button>
+                <button type="button" class="chip-btn" data-cmd="/rekap">/rekap</button>
+              </div>
+
+              <div class="tg-chat-log" id="tg-chat-log" aria-live="polite" aria-label="Riwayat simulasi chat bot Telegram"></div>
+
+              <form id="tg-sim-form" class="tg-input-row">
+                <label for="tg-sim-input" class="visually-hidden">Perintah Telegram</label>
+                <input type="text" id="tg-sim-input" name="cmd" placeholder="Ketik perintah, misal: /keluar 35000 Beli snack rapat" autocomplete="off" required>
+                <button type="submit" class="btn btn-primary">Kirim</button>
+              </form>
+            </div>
+
+            <!-- Right: Real Online Sync Configuration (Google Apps Script + Telegram Webhook) -->
+            <div class="panel-card">
+              <h2>Hubungkan ke Telegram &amp; Server Online (Rp 0)</h2>
+              <p class="panel-sub">Supaya transaksi dari Telegram di HP dan Web Anggota tersinkron real-time secara gratis tanpa sewa server.</p>
+
+              <form id="sync-config-form" class="stacked-form">
+                <div class="form-field">
+                  <label for="cfg-gas-url">URL Web App Google Apps Script (Endpoint Sync)</label>
+                  <input type="url" id="cfg-gas-url" name="gasUrl" placeholder="https://script.google.com/macros/s/.../exec" aria-describedby="cfg-gas-help">
+                  <span id="cfg-gas-help" class="field-hint">Tempel URL hasil Deploy Google Apps Script di sini agar data tersimpan online di Google Sheets.</span>
+                </div>
+
+                <div class="form-field">
+                  <label for="cfg-bot-username">Username Bot Telegram Kelompok (Opsional)</label>
+                  <input type="text" id="cfg-bot-username" name="botUsername" placeholder="@KasKKN_Kelompok_bot" aria-describedby="cfg-bot-help">
+                  <span id="cfg-bot-help" class="field-hint">Untuk tombol pintas buka Telegram langsung dari dashboard web.</span>
+                </div>
+
+                <div class="form-actions-inline">
+                  <button type="submit" class="btn btn-primary">Simpan &amp; Uji Koneksi</button>
+                  <button type="button" class="btn btn-secondary" id="btn-push-to-cloud">Kirim Data Web ke Cloud</button>
+                </div>
+              </form>
+
+              <div class="integration-steps">
+                <h3>Ringkasan Cara Sambungkan (5 Menit, Gratis Selamanya)</h3>
+                <ol class="steps-list">
+                  <li>Buat Bot baru di <strong>@BotFather</strong> Telegram untuk mendapatkan Token Bot.</li>
+                  <li>Buat Google Sheet baru, buka menu <strong>Extensions &gt; Apps Script</strong>, lalu tempel kode dari file <code>telegram_gas_backend/Code.gs</code>.</li>
+                  <li>Isi <code>BOT_TOKEN</code> dan <code>ALLOWED_CHAT_ID</code> (ID chat Telegram Bendahara/Grup) di dalam skrip, lalu jalankan fungsi <code>setupSheetDanWebhook</code> satu kali.</li>
+                  <li>Deploy sebagai <strong>Web App</strong> (akses: <em>Anyone</em>), lalu tempel URL-nya pada kolom di atas.</li>
+                </ol>
+                <div class="inline-btn-row">
+                  <button type="button" class="btn btn-secondary" id="btn-copy-gas-code">Salin Kode Script Apps Script</button>
+                  <a href="#" class="btn btn-ghost" id="btn-open-tg-bot" target="_blank" rel="noopener noreferrer" hidden>Buka Bot di Telegram</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: PENGATURAN -->
+        <section id="view-pengaturan" class="view-section" aria-label="Pengaturan Kelompok dan Data" hidden>
+          <div class="settings-grid">
+            <div class="panel-card">
+              <h2>Identitas Kelompok KKN</h2>
+              <p class="panel-sub">Sesuaikan nanti saat nama desa, nomor kelompok, dan nominal iuran sudah resmi ditetapkan.</p>
+              <form id="group-settings-form" class="stacked-form">
+                <div class="form-field">
+                  <label for="set-group-name">Nama / Nomor Kelompok</label>
+                  <input type="text" id="set-group-name" name="groupName" placeholder="Contoh: Kelompok 17 UNSAP" required>
+                </div>
+                <div class="form-field">
+                  <label for="set-village">Desa &amp; Kecamatan (Majalengka)</label>
+                  <input type="text" id="set-village" name="village" placeholder="Contoh: Desa ..., Kec. Kadipaten">
+                </div>
+                <div class="form-field">
+                  <label for="set-treasurer">Nama Bendahara</label>
+                  <input type="text" id="set-treasurer" name="treasurer" placeholder="Contoh: Ahmad Al Fauzi">
+                </div>
+                <div class="form-field">
+                  <label for="set-weekly-dues">Nominal Iuran Standar per Minggu (Rp)</label>
+                  <input type="text" id="set-weekly-dues" name="weeklyDues" inputmode="numeric" placeholder="20000" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+              </form>
+            </div>
+
+            <div class="panel-card">
+              <h2>Cadangan &amp; Pengelolaan Data</h2>
+              <p class="panel-sub">Amankan catatan kas dalam file JSON atau reset buku kas sebelum hari penerjunan KKN.</p>
+
+              <div class="stacked-actions">
+                <button type="button" class="btn btn-secondary" id="btn-backup-json">Unduh Backup Data (.json)</button>
+                <div class="import-box">
+                  <label for="input-restore-json" class="btn btn-secondary">Pulihkan dari File Backup (.json)</label>
+                  <input type="file" id="input-restore-json" accept="application/json,.json" class="visually-hidden">
+                </div>
+                <button type="button" class="btn btn-secondary" id="btn-reload-sample">Muat Ulang Data Simulasi Contoh</button>
+                <button type="button" class="btn btn-danger" id="btn-ask-reset-all">Kosongkan Semua Data Buku Kas</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
-    <form id="txForm">
-      <input type="hidden" id="txType" value="in">
-      <div class="field">
-        <label for="txAmount">Nominal (Rp)</label>
-        <input id="txAmount" type="number" inputmode="numeric" min="500" step="500" placeholder="Contoh: 50000" required>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav" aria-label="Navigasi Cepat Mobile">
+    <a href="#ringkasan" class="mnav-item" data-view="ringkasan" aria-current="page">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/></svg>
+      <span>Ringkasan</span>
+    </a>
+    <a href="#transaksi" class="mnav-item" data-view="transaksi">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 14h6"/></svg>
+      <span>Mutasi</span>
+    </a>
+    <a href="#iuran" class="mnav-item" data-view="iuran">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M17 11l2 2 4-4"/></svg>
+      <span>Iuran</span>
+    </a>
+    <a href="#telegram" class="mnav-item" data-view="telegram">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 4L3 11l6 2.5L17 8l-6 7.5L17 20l4-16z"/></svg>
+      <span>Telegram</span>
+    </a>
+    <a href="#pengaturan" class="mnav-item" data-view="pengaturan">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Atur</span>
+    </a>
+  </nav>
+
+  <!-- Native Modal Dialog: Add / Edit Transaction -->
+  <dialog id="tx-dialog" class="modal-dialog" closedby="any" aria-labelledby="tx-dialog-title">
+    <div class="dialog-header">
+      <h1 id="tx-dialog-title">Catat Transaksi Kas</h1>
+      <button type="button" class="btn btn-icon" id="btn-close-tx-dialog" aria-label="Tutup dialog transaksi">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="tx-form" class="stacked-form" novalidate>
+      <input type="hidden" id="tx-id" name="id">
+
+      <fieldset class="radio-segment">
+        <legend>Jenis Mutasi <span aria-hidden="true">*</span></legend>
+        <div class="radio-row">
+          <label class="radio-option">
+            <input type="radio" name="txType" value="in" checked>
+            <span>Pemasukan (Masuk)</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="txType" value="out">
+            <span>Pengeluaran (Keluar)</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="form-row-two">
+        <div class="form-field">
+          <label for="tx-amount">Nominal (Rp) <span aria-hidden="true">*</span></label>
+          <input type="text" id="tx-amount" name="amount" inputmode="numeric" placeholder="Contoh: 50000" required autofocus aria-describedby="tx-amount-err">
+          <span id="tx-amount-err" class="field-error" aria-live="polite"></span>
+        </div>
+        <div class="form-field">
+          <label for="tx-date">Tanggal <span aria-hidden="true">*</span></label>
+          <input type="date" id="tx-date" name="date" required aria-describedby="tx-date-err">
+          <span id="tx-date-err" class="field-error" aria-live="polite"></span>
+        </div>
       </div>
-      <div class="field">
-        <label for="txDesc">Keterangan</label>
-        <input id="txDesc" type="text" placeholder="Contoh: Beli 2 galon air posko" required maxlength="100">
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.65rem;">
-        <div class="field">
-          <label for="txCat">Kategori</label>
-          <select id="txCat">
+
+      <div class="form-row-two">
+        <div class="form-field">
+          <label for="tx-category">Kategori <span aria-hidden="true">*</span></label>
+          <select id="tx-category" name="category" required>
             <option value="Iuran Kas">Iuran Kas</option>
             <option value="Konsumsi Posko">Konsumsi Posko</option>
-            <option value="Proker KKN">Proker KKN</option>
-            <option value="Perlengkapan">Perlengkapan</option>
+            <option value="Proker PW1-PW3">Proker PW1-PW3</option>
             <option value="Transport & BBM">Transport &amp; BBM</option>
-            <option value="Lainnya">Lainnya</option>
+            <option value="Perlengkapan & ATK">Perlengkapan &amp; ATK</option>
+            <option value="Dana Lainnya">Dana Lainnya</option>
           </select>
         </div>
-        <div class="field">
-          <label for="txWeek">Minggu Ke-</label>
-          <select id="txWeek">
+        <div class="form-field">
+          <label for="tx-week">Minggu KKN <span aria-hidden="true">*</span></label>
+          <select id="tx-week" name="week" required>
             <option value="1">Minggu 1</option>
             <option value="2">Minggu 2</option>
             <option value="3">Minggu 3</option>
@@ -674,344 +600,58 @@
           </select>
         </div>
       </div>
-      <div class="dialog-actions">
-        <button class="btn btn-outline" id="cancelTxBtn" type="button">Batal</button>
-        <button class="btn btn-primary" id="saveTxBtn" type="submit">Simpan</button>
+
+      <div class="form-field">
+        <label for="tx-desc">Keterangan / Keperluan <span aria-hidden="true">*</span></label>
+        <input type="text" id="tx-desc" name="description" maxlength="140" placeholder="Contoh: Beli 2 galon air minum dan tisu posko" required aria-describedby="tx-desc-err">
+        <span id="tx-desc-err" class="field-error" aria-live="polite"></span>
+      </div>
+
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-ghost" id="btn-cancel-tx">Batal</button>
+        <button type="submit" class="btn btn-primary" id="btn-save-tx">Simpan Transaksi</button>
       </div>
     </form>
   </dialog>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- Native Modal Dialog: Add Member -->
+  <dialog id="member-dialog" class="modal-dialog" closedby="any" aria-labelledby="member-dialog-title">
+    <div class="dialog-header">
+      <h1 id="member-dialog-title">Tambah Anggota Kelompok</h1>
+      <button type="button" class="btn btn-icon" id="btn-close-member-dialog" aria-label="Tutup dialog anggota">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="member-form" class="stacked-form" novalidate>
+      <div class="form-field">
+        <label for="member-name">Nama Lengkap atau Panggilan <span aria-hidden="true">*</span></label>
+        <input type="text" id="member-name" name="name" maxlength="60" placeholder="Contoh: Rony Ahmad (Humas)" required autofocus aria-describedby="member-name-err">
+        <span id="member-name-err" class="field-error" aria-live="polite"></span>
+      </div>
+      <div class="form-field">
+        <label for="member-role">Divisi / Keterangan (Opsional)</label>
+        <input type="text" id="member-role" name="role" maxlength="50" placeholder="Contoh: PDD, Acara, Sekretaris">
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-ghost" id="btn-cancel-member">Batal</button>
+        <button type="submit" class="btn btn-primary">Tambah ke Daftar</button>
+      </div>
+    </form>
+  </dialog>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      onSnapshot,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+  <!-- Native Modal Dialog: Confirm Destructive Action -->
+  <dialog id="confirm-dialog" class="modal-dialog modal-sm" aria-labelledby="confirm-dialog-title">
+    <h1 id="confirm-dialog-title">Konfirmasi Tindakan</h1>
+    <p id="confirm-dialog-message" class="confirm-text"></p>
+    <form method="dialog" class="dialog-footer">
+      <button value="cancel" class="btn btn-ghost" autofocus>Batal</button>
+      <button value="confirm" class="btn btn-danger" id="btn-confirm-proceed">Ya, Lanjutkan</button>
+    </form>
+  </dialog>
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyCDMoFaZ1ZwYHqApanIE4hGUNFFajDTsgs",
-      authDomain: "umkm-mekarmulya.firebaseapp.com",
-      projectId: "umkm-mekarmulya",
-      storageBucket: "umkm-mekarmulya.firebasestorage.app",
-      messagingSenderId: "936355788363",
-      appId: "1:936355788363:web:f652123b19a6b1b5ebbfce"
-    };
+  <!-- Non-blocking Live Toast Status -->
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
 
-    const fbApp = initializeApp(firebaseConfig);
-    const db = getFirestore(fbApp);
-    const docRef = doc(db, "umkm_slots", "_kkn_kas_105");
-
-    const isReadOnly = new URLSearchParams(window.location.search).get("mode") === "anggota";
-
-    let state = {
-      weeklyDues: 20000,
-      gasUrl: "",
-      transactions: [],
-      members: []
-    };
-    let txFilter = "all";
-
-    const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
-    const esc = (s = "") =>
-      String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
-    const toastEl = document.getElementById("toast");
-    let toastTimer;
-    function toast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2300);
-    }
-
-    if (isReadOnly) {
-      const badge = document.getElementById("modeBadge");
-      badge.textContent = "Mode Anggota";
-      badge.classList.add("readonly");
-      document.getElementById("bendaharaActions").classList.add("hidden");
-      document.getElementById("addMemberForm").classList.add("hidden");
-      document.getElementById("settingsCard").classList.add("hidden");
-      document.getElementById("thDelCol").classList.add("hidden");
-    }
-
-    async function persist(nextState) {
-      await setDoc(docRef, { ...nextState, updatedAt: serverTimestamp() }, { merge: true });
-    }
-
-    function renderChart(txs) {
-      const weeks = [1, 2, 3, 4].map((w) => ({
-        w,
-        inSum: txs.filter((t) => Number(t.week) === w && t.type === "in").reduce((a, b) => a + Number(b.amount || 0), 0),
-        outSum: txs.filter((t) => Number(t.week) === w && t.type === "out").reduce((a, b) => a + Number(b.amount || 0), 0)
-      }));
-      const maxVal = Math.max(100000, ...weeks.flatMap((x) => [x.inSum, x.outSum]));
-      const h = 130;
-      const bars = weeks
-        .map((d, i) => {
-          const xBase = 24 + i * 82;
-          const inH = Math.round((d.inSum / maxVal) * (h - 24));
-          const outH = Math.round((d.outSum / maxVal) * (h - 24));
-          return `
-            <rect x="${xBase}" y="${h - inH}" width="24" height="${Math.max(3, inH)}" rx="4" fill="#157347"/>
-            <rect x="${xBase + 28}" y="${h - outH}" width="24" height="${Math.max(3, outH)}" rx="4" fill="#B83227"/>
-            <text x="${xBase + 26}" y="${h + 18}" text-anchor="middle" font-size="11" font-weight="700" fill="#5C5B57">M${d.w}</text>
-          `;
-        })
-        .join("");
-
-      document.getElementById("chartArea").innerHTML = `
-        <svg viewBox="0 0 360 156" width="100%" height="156" role="img" aria-label="Grafik arus kas mingguan">
-          <line x1="12" y1="${h}" x2="348" y2="${h}" stroke="#E3DDD1" stroke-width="1.2"/>
-          ${bars}
-        </svg>
-      `;
-    }
-
-    function render() {
-      const txs = Array.isArray(state.transactions) ? state.transactions : [];
-      const members = Array.isArray(state.members) ? state.members : [];
-      const totalIn = txs.filter((t) => t.type === "in").reduce((a, b) => a + Number(b.amount || 0), 0);
-      const totalOut = txs.filter((t) => t.type === "out").reduce((a, b) => a + Number(b.amount || 0), 0);
-
-      document.getElementById("saldoVal").textContent = rp(totalIn - totalOut);
-      document.getElementById("masukVal").textContent = rp(totalIn);
-      document.getElementById("keluarVal").textContent = rp(totalOut);
-      document.getElementById("duesRateLabel").textContent = `${rp(state.weeklyDues || 20000)} / minggu`;
-      document.getElementById("duesInput").value = state.weeklyDues || 20000;
-      document.getElementById("gasUrlInput").value = state.gasUrl || "";
-
-      renderChart(txs);
-
-      const shown = txs.filter((t) => txFilter === "all" || t.type === txFilter);
-      document.getElementById("txCount").textContent = `${shown.length} catatan`;
-      const txListEl = document.getElementById("txList");
-
-      if (!shown.length) {
-        txListEl.innerHTML = `<div class="empty">Belum ada catatan transaksi. Klik <strong>+ Catat Masuk</strong> untuk mulai.</div>`;
-      } else {
-        txListEl.innerHTML = shown
-          .map(
-            (t) => `
-          <div class="tx-row">
-            <div class="tx-left">
-              <div class="tx-desc">${esc(t.description)}</div>
-              <div class="tx-meta">${esc(t.date)} • ${esc(t.category)} • Minggu ${esc(t.week)}</div>
-            </div>
-            <div class="tx-right">
-              <span class="tx-amt num ${t.type === "in" ? "in" : "out"}">
-                ${t.type === "in" ? "+" : "−"}${rp(t.amount)}
-              </span>
-              ${isReadOnly ? "" : `<button class="icon-del" data-del-tx="${esc(t.id)}" type="button" title="Hapus">×</button>`}
-            </div>
-          </div>
-        `
-          )
-          .join("");
-      }
-
-      const duesBody = document.getElementById("duesBody");
-      if (!members.length) {
-        duesBody.innerHTML = `<tr><td colspan="${isReadOnly ? 5 : 6}" class="empty">Belum ada daftar anggota. Tambahkan nama anggota di atas.</td></tr>`;
-      } else {
-        duesBody.innerHTML = members
-          .map(
-            (m) => `
-          <tr>
-            <td style="font-weight:700;">${esc(m.name)}</td>
-            ${[1, 2, 3, 4]
-              .map((w) => {
-                const paid = !!m[`m${w}`];
-                return `<td><button class="check-btn ${paid ? "paid" : ""}" data-dues-id="${esc(m.id)}" data-dues-w="${w}" ${isReadOnly ? "disabled" : ""} type="button">${paid ? "✓" : ""}</button></td>`;
-              })
-              .join("")}
-            ${isReadOnly ? "" : `<td><button class="icon-del" data-del-member="${esc(m.id)}" type="button" title="Hapus anggota">×</button></td>`}
-          </tr>
-        `
-          )
-          .join("");
-      }
-    }
-
-    // Tabs
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const target = btn.dataset.tab;
-        ["mutasi", "iuran", "tools"].forEach((id) => {
-          document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== target);
-        });
-      });
-    });
-
-    // Tx filter
-    document.querySelectorAll(".pill[data-txf]").forEach((p) => {
-      p.addEventListener("click", () => {
-        document.querySelectorAll(".pill[data-txf]").forEach((x) => x.classList.remove("active"));
-        p.classList.add("active");
-        txFilter = p.dataset.txf;
-        render();
-      });
-    });
-
-    // Dialog open/close
-    const txDialog = document.getElementById("txDialog");
-    function openTxModal(type) {
-      document.getElementById("txType").value = type;
-      document.getElementById("txDialogTitle").textContent = type === "in" ? "Catat Pemasukan Kas" : "Catat Pengeluaran Kas";
-      document.getElementById("txCat").value = type === "in" ? "Iuran Kas" : "Konsumsi Posko";
-      document.getElementById("txAmount").value = "";
-      document.getElementById("txDesc").value = "";
-      txDialog.showModal();
-      document.getElementById("txAmount").focus();
-    }
-    document.getElementById("openInBtn").addEventListener("click", () => openTxModal("in"));
-    document.getElementById("openOutBtn").addEventListener("click", () => openTxModal("out"));
-    document.getElementById("closeDialogBtn").addEventListener("click", () => txDialog.close());
-    document.getElementById("cancelTxBtn").addEventListener("click", () => txDialog.close());
-
-    // Submit transaction
-    document.getElementById("txForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const amount = Number(document.getElementById("txAmount").value);
-      const description = document.getElementById("txDesc").value.trim();
-      const type = document.getElementById("txType").value;
-      const category = document.getElementById("txCat").value;
-      const week = Number(document.getElementById("txWeek").value);
-      if (!amount || !description) return;
-
-      const today = new Date().toISOString().slice(0, 10);
-      const newTx = { id: "tx_" + Date.now(), date: today, type, amount, category, week, description };
-      const nextTxs = [newTx, ...(state.transactions || [])];
-
-      txDialog.close();
-      await persist({ ...state, transactions: nextTxs });
-      toast(type === "in" ? `Pemasukan ${rp(amount)} tersimpan!` : `Pengeluaran ${rp(amount)} tersimpan!`);
-    });
-
-    // Delete transaction
-    document.getElementById("txList").addEventListener("click", async (e) => {
-      const btn = e.target.closest("button[data-del-tx]");
-      if (!btn || isReadOnly) return;
-      if (!confirm("Hapus catatan transaksi ini?")) return;
-      const nextTxs = (state.transactions || []).filter((t) => t.id !== btn.dataset.delTx);
-      await persist({ ...state, transactions: nextTxs });
-      toast("Transaksi dihapus.");
-    });
-
-    // Add member
-    document.getElementById("addMemberForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const input = document.getElementById("memberNameInput");
-      const name = input.value.trim();
-      if (!name) return;
-      const nextMembers = [...(state.members || []), { id: "m_" + Date.now(), name, m1: false, m2: false, m3: false, m4: false }];
-      input.value = "";
-      await persist({ ...state, members: nextMembers });
-      toast(`${name} ditambahkan ke daftar iuran.`);
-    });
-
-    // Toggle dues / delete member
-    document.getElementById("duesBody").addEventListener("click", async (e) => {
-      if (isReadOnly) return;
-      const checkBtn = e.target.closest("button[data-dues-id]");
-      if (checkBtn) {
-        const mId = checkBtn.dataset.duesId;
-        const w = Number(checkBtn.dataset.duesW);
-        let toggledName = "";
-        let nowPaid = false;
-        const nextMembers = (state.members || []).map((m) => {
-          if (m.id !== mId) return m;
-          toggledName = m.name;
-          nowPaid = !m[`m${w}`];
-          return { ...m, [`m${w}`]: nowPaid };
-        });
-        let nextTxs = [...(state.transactions || [])];
-        if (nowPaid) {
-          const amt = Number(state.weeklyDues || 20000);
-          nextTxs.unshift({
-            id: `dues_${mId}_m${w}_${Date.now()}`,
-            date: new Date().toISOString().slice(0, 10),
-            type: "in",
-            amount: amt,
-            category: "Iuran Kas",
-            week: w,
-            description: `Iuran Minggu ${w} — ${toggledName}`
-          });
-        }
-        await persist({ ...state, members: nextMembers, transactions: nextTxs });
-        toast(nowPaid ? `Iuran M${w} ${toggledName} lunas & masuk kas!` : `Status iuran M${w} ${toggledName} dibatalkan.`);
-        return;
-      }
-
-      const delBtn = e.target.closest("button[data-del-member]");
-      if (delBtn) {
-        if (!confirm("Hapus anggota ini dari daftar iuran?")) return;
-        const nextMembers = (state.members || []).filter((m) => m.id !== delBtn.dataset.delMember);
-        await persist({ ...state, members: nextMembers });
-        toast("Anggota dihapus.");
-      }
-    });
-
-    // Settings
-    document.getElementById("settingsForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const weeklyDues = Number(document.getElementById("duesInput").value) || 20000;
-      const gasUrl = document.getElementById("gasUrlInput").value.trim();
-      await persist({ ...state, weeklyDues, gasUrl });
-      toast("Pengaturan kas tersimpan!");
-    });
-
-    // Copy WA Rekap
-    document.getElementById("copyWaBtn").addEventListener("click", async () => {
-      const txs = state.transactions || [];
-      const totalIn = txs.filter((t) => t.type === "in").reduce((a, b) => a + Number(b.amount || 0), 0);
-      const totalOut = txs.filter((t) => t.type === "out").reduce((a, b) => a + Number(b.amount || 0), 0);
-      const lines = [
-        "*REKAP KAS KKN KELOMPOK 105 — DESA MEKARMULYA*",
-        `Saldo Saat Ini: *${rp(totalIn - totalOut)}*`,
-        `Total Masuk: ${rp(totalIn)}`,
-        `Total Keluar: ${rp(totalOut)}`,
-        "",
-        "*5 Transaksi Terakhir:*"
-      ];
-      txs.slice(0, 5).forEach((t) => {
-        lines.push(`${t.type === "in" ? "+" : "-"}${rp(t.amount)} • ${t.description} (${t.date})`);
-      });
-      lines.push("", `Cek lengkap: ${window.location.origin}${window.location.pathname}?mode=anggota`);
-      await navigator.clipboard.writeText(lines.join("\n"));
-      toast("Rekap kas WA berhasil disalin!");
-    });
-
-    document.getElementById("copyMemberLinkBtn").addEventListener("click", async () => {
-      const url = `${window.location.origin}${window.location.pathname}?mode=anggota`;
-      await navigator.clipboard.writeText(url);
-      toast("Link Mode Anggota disalin!");
-    });
-
-    document.getElementById("printBtn").addEventListener("click", () => window.print());
-
-    // Live Firestore sync
-    onSnapshot(docRef, (snap) => {
-      if (snap.exists()) {
-        const d = snap.data();
-        state = {
-          weeklyDues: d.weeklyDues || 20000,
-          gasUrl: d.gasUrl || "",
-          transactions: Array.isArray(d.transactions) ? d.transactions : [],
-          members: Array.isArray(d.members) ? d.members : []
-        };
-      }
-      render();
-    }, (err) => {
-      console.error(err);
-      toast("Gagal menyambung ke database.");
-    });
-  </script>
+  <script src="app.js" defer></script>
 </body>
 </html>
