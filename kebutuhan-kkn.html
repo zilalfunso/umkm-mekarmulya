@@ -607,10 +607,12 @@
               </span>
             </div>
             ${tagsHtml}
-            <form class="add-row" data-add-id="${it.id}">
-              <input class="name-input" type="text" placeholder="Ketik namamu di sini…" value="${escapeHtml(savedName)}" required maxlength="40">
-              <button class="btn-add" type="submit">+ Saya Bawa</button>
-            </form>
+            ${isDone
+              ? `<div style="margin-top:0.65rem;font-size:0.8rem;font-weight:700;color:var(--brand);">✓ Kuota barang ini sudah terpenuhi.</div>`
+              : `<form class="add-row" data-add-id="${it.id}">
+                  <input class="name-input" type="text" placeholder="Ketik namamu di sini…" value="${escapeHtml(savedName)}" required maxlength="40">
+                  <button class="btn-add" type="submit">+ Saya Bawa</button>
+                </form>`}
           </article>
         `;
       });
@@ -629,13 +631,21 @@
       const name = input.value.trim();
       if (!name) return;
 
+      const itemDef = CATALOG.find((x) => x.id === id);
+      const current = getBringers(id);
+      if (itemDef && current.length >= itemDef.target) {
+        showToast(`Kuota ${itemDef.name} sudah penuh (${itemDef.target}/${itemDef.target})!`);
+        render();
+        return;
+      }
+
       savedName = name;
       localStorage.setItem("kkn_member_name", name);
 
       btn.disabled = true;
       btn.textContent = "Menyimpan…";
       try {
-        const next = [...getBringers(id), name];
+        const next = [...current, name];
         await saveBringers(id, next);
         const totalMine = CATALOG.reduce((acc, it) => {
           const arr = it.id === id ? next : getBringers(it.id);
