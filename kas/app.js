@@ -455,7 +455,8 @@ function renderRecentList() {
     desc.textContent = tx.description;
     const meta = document.createElement('span');
     meta.className = 'recent-meta';
-    meta.textContent = `${formatDateId(tx.date)} · ${tx.category} · Minggu ${tx.week} · via ${tx.source || 'Web'}`;
+    const picPart = tx.pic ? ` · Oleh: ${tx.pic}` : '';
+    meta.textContent = `${formatDateId(tx.date)}${picPart} · ${tx.category} · Minggu ${tx.week} · via ${tx.source || 'Web'}`;
     main.append(desc, meta);
 
     const amt = document.createElement('span');
@@ -528,7 +529,7 @@ function renderTransactionsTable() {
 
     const tdDesc = document.createElement('td');
     tdDesc.dataset.label = 'Keterangan';
-    tdDesc.textContent = tx.description;
+    tdDesc.textContent = tx.pic ? `${tx.description} (Oleh: ${tx.pic})` : tx.description;
 
     const tdCat = document.createElement('td');
     tdCat.dataset.label = 'Kategori';
@@ -1360,6 +1361,7 @@ function openTxDialog(tx = null) {
     document.getElementById('tx-date').value = tx.date || getTodayIso();
     document.getElementById('tx-category').value = tx.category || 'Dana Lainnya';
     document.getElementById('tx-week').value = String(tx.week || 1);
+    document.getElementById('tx-pic').value = tx.pic || '';
     document.getElementById('tx-desc').value = tx.description || '';
   } else {
     titleEl.textContent = 'Catat Transaksi Kas';
@@ -1369,6 +1371,7 @@ function openTxDialog(tx = null) {
     document.getElementById('tx-date').value = getTodayIso();
     document.getElementById('tx-category').value = 'Konsumsi Posko';
     document.getElementById('tx-week').value = String(getActiveWeek());
+    document.getElementById('tx-pic').value = '';
     document.getElementById('tx-desc').value = '';
   }
 
@@ -1537,6 +1540,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const date = document.getElementById('tx-date').value;
     const category = document.getElementById('tx-category').value;
     const week = parseInt(document.getElementById('tx-week').value, 10) || 1;
+    const pic = (document.getElementById('tx-pic')?.value || '').trim();
     const description = document.getElementById('tx-desc').value.trim();
 
     state.isSample = false;
@@ -1544,7 +1548,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (editId) {
       const idx = state.transactions.findIndex((t) => t.id === editId);
       if (idx !== -1) {
-        state.transactions[idx] = { ...state.transactions[idx], type, amount, date, category, week, description };
+        state.transactions[idx] = { ...state.transactions[idx], type, amount, date, category, week, pic, description };
         pushCloudMutation('update_tx', state.transactions[idx]);
       }
       showToast('Transaksi diperbarui.');
@@ -1556,6 +1560,7 @@ document.addEventListener('DOMContentLoaded', () => {
         amount,
         category,
         week,
+        pic,
         description,
         source: 'Web',
       };
