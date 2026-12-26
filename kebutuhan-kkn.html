@@ -400,6 +400,7 @@
         <button class="chip active" data-filter="all" type="button">Semua (29)</button>
         <button class="chip" data-filter="need" type="button">Masih Kurang</button>
         <button class="chip" data-filter="done" type="button">Sudah Lengkap</button>
+        <button class="chip" data-filter="people" type="button">Rekap Per Orang (5/org)</button>
       </div>
     </div>
 
@@ -489,6 +490,24 @@
       return Array.isArray(itemsMap[id]) ? itemsMap[id] : [];
     }
 
+    const TARGET_PER_PERSON = 5;
+
+    function buildPeopleMap() {
+      const map = new Map();
+      CATALOG.forEach((it) => {
+        getBringers(it.id).forEach((rawName) => {
+          const clean = String(rawName || "").trim();
+          if (!clean) return;
+          const key = clean.toLowerCase();
+          if (!map.has(key)) {
+            map.set(key, { name: clean, items: [] });
+          }
+          map.get(key).items.push(it.name);
+        });
+      });
+      return Array.from(map.values()).sort((a, b) => b.items.length - a.items.length || a.name.localeCompare(b.name));
+    }
+
     async function saveBringers(id, nextList) {
       const updated = { ...itemsMap, [id]: nextList };
       await setDoc(docRef, { items: updated, updatedAt: serverTimestamp() }, { merge: true });
@@ -508,6 +527,39 @@
       totalTextEl.textContent = `${totalFilled} / ${totalTarget} Unit`;
       pctTextEl.textContent = `${pct}%`;
       barFillEl.style.width = `${pct}%`;
+
+      // Mode Rekap Per Orang (Target 5 Barang / Orang)
+      if (activeFilter === "people") {
+        const people = buildPeopleMap().filter(
+          (p) => !q || p.name.toLowerCase().includes(q) || p.items.some((x) => x.toLowerCase().includes(q))
+        );
+        if (!people.length) {
+          listEl.innerHTML = `<div class="loading">Belum ada anggota yang mengisi daftar bawaan.</div>`;
+          return;
+        }
+        const lengkapCount = people.filter((p) => p.items.length >= TARGET_PER_PERSON).length;
+        let pHtml = `<div class="cat-heading">Total ${people.length} Anggota • ${lengkapCount} Orang Sudah Lengkap (≥ ${TARGET_PER_PERSON} Barang)</div>`;
+        people.forEach((p) => {
+          const cnt = p.items.length;
+          const isFull = cnt >= TARGET_PER_PERSON;
+          const kurang = Math.max(0, TARGET_PER_PERSON - cnt);
+          pHtml += `
+            <article class="item-card ${isFull ? "done" : ""}">
+              <div class="item-top">
+                <div class="item-name">${escapeHtml(p.name)}</div>
+                <span class="count-pill ${isFull ? "full" : "need"}">
+                  ${isFull ? `Lengkap (${cnt}/${TARGET_PER_PERSON})` : `${cnt}/${TARGET_PER_PERSON} • Kurang ${kurang}`}
+                </span>
+              </div>
+              <div class="bringers">
+                ${p.items.map((itemName, idx) => `<span class="bringer-tag" style="padding-right:0.72rem;">${idx + 1}. ${escapeHtml(itemName)}</span>`).join("")}
+              </div>
+            </article>
+          `;
+        });
+        listEl.innerHTML = pHtml;
+        return;
+      }
 
       const filtered = CATALOG.filter((it) => {
         const list = getBringers(it.id);
@@ -586,7 +638,15 @@
       try {
         const next = [...getBringers(id), name];
         await saveBringers(id, next);
-        showToast(`Tersimpan! ${name} tercatat membawa barang ini.`);
+        const totalMine = CATALOG.reduce((acc, it) => {
+          const arr = it.id === id ? next : getBringers(it.id);
+          return acc + arr.filter((x) => x.trim().toLowerCase() === name.toLowerCase()).length;
+        }, 0);
+        showToast(
+          totalMine >= TARGET_PER_PERSON
+            ? `Mantap! ${name} sudah lengkap (${totalMine}/${TARGET_PER_PERSON} barang)!`
+            : `Tersimpan! ${name} sekarang sudah ambil ${totalMine}/${TARGET_PER_PERSON} barang.`
+        );
       } catch (err) {
         console.error(err);
         showToast("Gagal menyimpan, cek koneksi internet.");
