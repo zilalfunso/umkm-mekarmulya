@@ -193,10 +193,9 @@
       border-color: var(--brand);
     }
     .filter-row {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 0.45rem;
-      overflow-x: auto;
-      padding-bottom: 2px;
     }
     .chip {
       min-height: 36px;
@@ -400,7 +399,7 @@
         <button class="chip active" data-filter="all" type="button">Semua (29)</button>
         <button class="chip" data-filter="need" type="button">Masih Kurang</button>
         <button class="chip" data-filter="done" type="button">Sudah Lengkap</button>
-        <button class="chip" data-filter="people" type="button">Rekap Per Orang (5/org)</button>
+        <button class="chip" data-filter="people" type="button">Rekap Per Orang</button>
       </div>
     </div>
 
