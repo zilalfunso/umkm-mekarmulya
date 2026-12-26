@@ -1007,6 +1007,7 @@
         const snap = await getDocs(collection(db, COLLECTION_NAME));
         const items = [];
         snap.forEach((docSnap) => {
+          if (docSnap.id.startsWith("_")) return;
           items.push({ id: docSnap.id, ...docSnap.data() });
         });
         items.sort((a, b) => a.id.localeCompare(b.id));

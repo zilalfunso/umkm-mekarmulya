@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>List Kebutuhan Posko — KKN Desa Mekarmulya</title>
+  <link rel="icon" type="image/png" href="logo-kkn-mekarmulya.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF8F4;
+      --surface: #FFFFFF;
+      --surface-muted: #F3EFE8;
+      --ink: #18181B;
+      --ink-muted: #52525B;
+      --border: #E4DED3;
+      --brand: #1B4D2E;
+      --brand-mid: #2E7D32;
+      --brand-soft: #E8F5E9;
+      --gold: #EAB308;
+      --gold-soft: #FEF9C3;
+      --danger: #B91C1C;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow: 0 1px 2px rgba(24, 24, 27, 0.05), 0 6px 20px rgba(24, 24, 27, 0.05);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .top-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .top-bar-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      object-fit: contain;
+      border: 1px solid var(--border);
+      padding: 2px;
+      background: #fff;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    .live-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--brand);
+      background: var(--brand-soft);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .live-dot::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #16A34A;
+    }
+
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 1rem 1rem 3rem;
+    }
+
+    .summary-card {
+      background: var(--brand);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 1.15rem 1.2rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+    }
+    .summary-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .summary-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #DCFCE7;
+    }
+    .summary-num {
+      font-size: 1.65rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin-top: 0.15rem;
+    }
+    .summary-pct {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.75rem 0 0.95rem;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--gold);
+      transition: width 0.25s ease;
+    }
+    .summary-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .btn-ghost {
+      flex: 1;
+      min-height: 40px;
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ghost:active { transform: scale(0.98); }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+    .search-box {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.65rem 0.9rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 0.93rem;
+      color: var(--ink);
+    }
+    .search-box:focus {
+      outline: none;
+      border-color: var(--brand);
+    }
+    .filter-row {
+      display: flex;
+      gap: 0.45rem;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .chip {
+      min-height: 36px;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.active {
+      background: var(--brand);
+      color: #FFFFFF;
+      border-color: var(--brand);
+    }
+
+    .cat-heading {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--brand);
+      margin: 1.25rem 0 0.55rem 0.2rem;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1rem;
+      margin-bottom: 0.65rem;
+      box-shadow: var(--shadow);
+    }
+    .item-card.done {
+      border-color: #86EFAC;
+      background: #F7FEF9;
+    }
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .item-name {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+    .count-pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .count-pill.need {
+      background: var(--gold-soft);
+      color: #854D0E;
+    }
+    .count-pill.full {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .bringers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.65rem;
+    }
+    .bringer-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.28rem 0.5rem 0.28rem 0.72rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .del-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(185, 28, 28, 0.12);
+      color: var(--danger);
+      font-weight: 800;
+      font-size: 0.85rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 0.45rem;
+      margin-top: 0.75rem;
+    }
+    .name-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 42px;
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+    .name-input:focus {
+      outline: none;
+      border-color: var(--brand);
+      background: #fff;
+    }
+    .btn-add {
+      min-height: 42px;
+      padding: 0 0.95rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--brand);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-add:hover { background: var(--brand-mid); }
+    .btn-add:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #18181B;
+      color: #FFFFFF;
+      padding: 0.65rem 1.1rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; }
+
+    .loading {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand">
+        <img src="logo-kkn-mekarmulya.png" alt="Logo KKN Desa Mekarmulya">
+        <div>
+          <div class="brand-title">List Kebutuhan Posko</div>
+          <div class="brand-sub">KKN Desa Mekarmulya • Isi Langsung dari HP</div>
+        </div>
+      </div>
+      <span class="live-dot" id="syncStatus">Live</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="summary-card">
+      <div class="summary-top">
+        <div>
+          <div class="summary-label">Total Bawaan Terpenuhi</div>
+          <div class="summary-num" id="totalText">0 / 93 Unit</div>
+        </div>
+        <div class="summary-pct" id="pctText">0%</div>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+      <div class="summary-actions">
+        <button class="btn-ghost" id="copyWaBtn" type="button">Salin Rekap ke WA</button>
+        <button class="btn-ghost" id="downloadCsvBtn" type="button">Download Excel (.csv)</button>
+      </div>
+    </section>
+
+    <div class="controls">
+      <input id="searchInput" class="search-box" type="search" placeholder="Cari barang… (contoh: kipas, karpet, magicom)">
+      <div class="filter-row" role="tablist">
+        <button class="chip active" data-filter="all" type="button">Semua (29)</button>
+        <button class="chip" data-filter="need" type="button">Masih Kurang</button>
+        <button class="chip" data-filter="done" type="button">Sudah Lengkap</button>
+      </div>
+    </div>
+
+    <div id="listContainer" class="loading">Menghubungkan ke database KKN Desa Mekarmulya…</div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCDMoFaZ1ZwYHqApanIE4hGUNFFajDTsgs",
+      authDomain: "umkm-mekarmulya.firebaseapp.com",
+      projectId: "umkm-mekarmulya",
+      storageBucket: "umkm-mekarmulya.firebasestorage.app",
+      messagingSenderId: "936355788363",
+      appId: "1:936355788363:web:f652123b19a6b1b5ebbfce"
+    };
+
+    const fbApp = initializeApp(firebaseConfig);
+    const db = getFirestore(fbApp);
+    const docRef = doc(db, "umkm_slots", "_kkn_kebutuhan_posko");
+
+    const CATALOG = [
+      { id: "printer", cat: "Elektronik & ATK", name: "Printer + Tinta", target: 1 },
+      { id: "laptop", cat: "Elektronik & ATK", name: "Laptop", target: 2 },
+      { id: "terminal", cat: "Elektronik & ATK", name: "Terminal Listrik", target: 10 },
+      { id: "kipas", cat: "Elektronik & ATK", name: "Kipas Angin", target: 10 },
+      { id: "gunting", cat: "Elektronik & ATK", name: "Gunting", target: 3 },
+      { id: "hekter", cat: "Elektronik & ATK", name: "Hekter (Stapler)", target: 2 },
+      { id: "setrika", cat: "Elektronik & ATK", name: "Setrika", target: 3 },
+      { id: "tripod", cat: "Elektronik & ATK", name: "Tripod", target: 1 },
+      { id: "karpet", cat: "Perlengkapan Posko", name: "Karpet", target: 10 },
+      { id: "katel", cat: "Dapur & Masak", name: "Katel (Wajan)", target: 3 },
+      { id: "teko", cat: "Dapur & Masak", name: "Teko", target: 3 },
+      { id: "panci", cat: "Dapur & Masak", name: "Panci", target: 3 },
+      { id: "pisau", cat: "Dapur & Masak", name: "Pisau", target: 3 },
+      { id: "susuk", cat: "Dapur & Masak", name: "Susuk & Serok", target: 4 },
+      { id: "centong", cat: "Dapur & Masak", name: "Centong", target: 2 },
+      { id: "kompor", cat: "Dapur & Masak", name: "Kompor 2 Tungku + Regulator", target: 1 },
+      { id: "gas", cat: "Dapur & Masak", name: "Gas LPG", target: 2 },
+      { id: "baskom", cat: "Dapur & Masak", name: "Baskom", target: 2 },
+      { id: "magicom", cat: "Dapur & Masak", name: "Magicom + Cukil", target: 5 },
+      { id: "nampan", cat: "Dapur & Masak", name: "Nampan", target: 3 },
+      { id: "talenan", cat: "Dapur & Masak", name: "Talenan", target: 2 },
+      { id: "blender", cat: "Dapur & Masak", name: "Blender", target: 2 },
+      { id: "sapu_injuk", cat: "Kebersihan & Lainnya", name: "Sapu Injuk", target: 3 },
+      { id: "sapu_nyere", cat: "Kebersihan & Lainnya", name: "Sapu Nyere (Lidi)", target: 2 },
+      { id: "pengki", cat: "Kebersihan & Lainnya", name: "Pengki", target: 2 },
+      { id: "pel", cat: "Kebersihan & Lainnya", name: "Pel", target: 2 },
+      { id: "ember", cat: "Kebersihan & Lainnya", name: "Ember (S + K)", target: 4 },
+      { id: "kanebo", cat: "Kebersihan & Lainnya", name: "Kanebo", target: 2 },
+      { id: "jerigen", cat: "Kebersihan & Lainnya", name: "Jerigen (Kebutuhan Bensin)", target: 1 }
+    ];
+
+    const listEl = document.getElementById("listContainer");
+    const totalTextEl = document.getElementById("totalText");
+    const pctTextEl = document.getElementById("pctText");
+    const barFillEl = document.getElementById("barFill");
+    const searchInput = document.getElementById("searchInput");
+    const toastEl = document.getElementById("toast");
+
+    let itemsMap = {};
+    let activeFilter = "all";
+    let savedName = localStorage.getItem("kkn_member_name") || "";
+
+    const escapeHtml = (s = "") =>
+      String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2300);
+    }
+
+    function getBringers(id) {
+      return Array.isArray(itemsMap[id]) ? itemsMap[id] : [];
+    }
+
+    async function saveBringers(id, nextList) {
+      const updated = { ...itemsMap, [id]: nextList };
+      await setDoc(docRef, { items: updated, updatedAt: serverTimestamp() }, { merge: true });
+    }
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      let totalTarget = 0;
+      let totalFilled = 0;
+
+      CATALOG.forEach((it) => {
+        totalTarget += it.target;
+        totalFilled += Math.min(it.target, getBringers(it.id).length);
+      });
+
+      const pct = totalTarget ? Math.round((totalFilled / totalTarget) * 100) : 0;
+      totalTextEl.textContent = `${totalFilled} / ${totalTarget} Unit`;
+      pctTextEl.textContent = `${pct}%`;
+      barFillEl.style.width = `${pct}%`;
+
+      const filtered = CATALOG.filter((it) => {
+        const list = getBringers(it.id);
+        const isDone = list.length >= it.target;
+        if (activeFilter === "need" && isDone) return false;
+        if (activeFilter === "done" && !isDone) return false;
+        if (q && !it.name.toLowerCase().includes(q) && !it.cat.toLowerCase().includes(q) && !list.some((n) => n.toLowerCase().includes(q))) {
+          return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="loading">Tidak ada barang yang cocok.</div>`;
+        return;
+      }
+
+      let html = "";
+      let lastCat = "";
+      filtered.forEach((it) => {
+        if (it.cat !== lastCat) {
+          lastCat = it.cat;
+          html += `<div class="cat-heading">${escapeHtml(it.cat)}</div>`;
+        }
+        const list = getBringers(it.id);
+        const isDone = list.length >= it.target;
+        const sisa = Math.max(0, it.target - list.length);
+
+        const tagsHtml = list.length
+          ? `<div class="bringers">
+              ${list.map((person, idx) => `
+                <span class="bringer-tag">
+                  <span>${idx + 1}. ${escapeHtml(person)}</span>
+                  <button class="del-btn" data-del-id="${it.id}" data-del-idx="${idx}" type="button" title="Hapus nama">×</button>
+                </span>
+              `).join("")}
+            </div>`
+          : "";
+
+        html += `
+          <article class="item-card ${isDone ? "done" : ""}">
+            <div class="item-top">
+              <div class="item-name">${escapeHtml(it.name)}</div>
+              <span class="count-pill ${isDone ? "full" : "need"}">
+                ${isDone ? `Lengkap (${list.length}/${it.target})` : `${list.length}/${it.target} • Kurang ${sisa}`}
+              </span>
+            </div>
+            ${tagsHtml}
+            <form class="add-row" data-add-id="${it.id}">
+              <input class="name-input" type="text" placeholder="Ketik namamu di sini…" value="${escapeHtml(savedName)}" required maxlength="40">
+              <button class="btn-add" type="submit">+ Saya Bawa</button>
+            </form>
+          </article>
+        `;
+      });
+
+      listEl.innerHTML = html;
+    }
+
+    // Event delegation: Tambah nama pembawa
+    listEl.addEventListener("submit", async (e) => {
+      const form = e.target.closest("form[data-add-id]");
+      if (!form) return;
+      e.preventDefault();
+      const id = form.dataset.addId;
+      const input = form.querySelector(".name-input");
+      const btn = form.querySelector(".btn-add");
+      const name = input.value.trim();
+      if (!name) return;
+
+      savedName = name;
+      localStorage.setItem("kkn_member_name", name);
+
+      btn.disabled = true;
+      btn.textContent = "Menyimpan…";
+      try {
+        const next = [...getBringers(id), name];
+        await saveBringers(id, next);
+        showToast(`Tersimpan! ${name} tercatat membawa barang ini.`);
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal menyimpan, cek koneksi internet.");
+        btn.disabled = false;
+        btn.textContent = "+ Saya Bawa";
+      }
+    });
+
+    // Event delegation: Hapus nama
+    listEl.addEventListener("click", async (e) => {
+      const delBtn = e.target.closest("button[data-del-id]");
+      if (!delBtn) return;
+      const id = delBtn.dataset.delId;
+      const idx = Number(delBtn.dataset.delIdx);
+      const current = getBringers(id);
+      const person = current[idx];
+      if (!confirm(`Hapus "${person}" dari daftar barang ini?`)) return;
+      try {
+        const next = current.filter((_, i) => i !== idx);
+        await saveBringers(id, next);
+        showToast(`"${person}" dihapus dari daftar.`);
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal menghapus, coba lagi.");
+      }
+    });
+
+    // Filter & Search
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeFilter = chip.dataset.filter;
+        render();
+      });
+    });
+    searchInput.addEventListener("input", render);
+
+    // Salin Rekap ke format WA
+    document.getElementById("copyWaBtn").addEventListener("click", async () => {
+      const lines = ["*LIST KEBUTUHAN POSKO KKN DESA MEKARMULYA*", ""];
+      CATALOG.forEach((it) => {
+        const list = getBringers(it.id);
+        lines.push(`*${it.name}* (${list.length}/${it.target})`);
+        for (let i = 0; i < Math.max(it.target, list.length); i++) {
+          lines.push(`${i + 1}. ${list[i] || ""}`);
+        }
+        lines.push("");
+      });
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        showToast("Rekap WA berhasil disalin! Tinggal paste di grup.");
+      } catch {
+        showToast("Gagal menyalin otomatis.");
+      }
+    });
+
+    // Download CSV (langsung buka di Excel)
+    document.getElementById("downloadCsvBtn").addEventListener("click", () => {
+      const rows = [["No", "Kategori", "Nama Barang", "Unit Ke", "Nama Pembawa"]];
+      let no = 0;
+      CATALOG.forEach((it) => {
+        const list = getBringers(it.id);
+        for (let i = 0; i < Math.max(it.target, list.length); i++) {
+          no++;
+          rows.push([no, it.cat, it.name, `${i + 1}/${it.target}`, list[i] || ""]);
+        }
+      });
+      const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "List_Kebutuhan_KKN_Desa_Mekarmulya.csv";
+      a.click();
+      showToast("File Excel (.csv) berhasil diunduh!");
+    });
+
+    // Real-time listener Firestore
+    onSnapshot(docRef, (snap) => {
+      itemsMap = snap.exists() && snap.data().items ? snap.data().items : {};
+      render();
+    }, (err) => {
+      console.error(err);
+      listEl.innerHTML = `<div class="loading">Gagal memuat data: ${escapeHtml(err.message)}</div>`;
+    });
+  </script>
+</body>
+</html>
