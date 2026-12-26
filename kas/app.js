@@ -130,7 +130,7 @@ function buildSampleState() {
   ];
 
   return {
-    isSample: true,
+    isSample: false,
     updatedAt: new Date().toISOString(),
     settings: {
       groupName: 'KKN Kelompok 105',
@@ -140,8 +140,8 @@ function buildSampleState() {
       gasUrl: DEFAULT_GAS_URL,
       botUsername: DEFAULT_BOT_USERNAME,
     },
-    transactions: sampleTxs,
-    members: sampleMembers,
+    transactions: [],
+    members: [],
   };
 }
 
@@ -383,13 +383,18 @@ function renderAll() {
   const paidCount = state.members.filter((m) => Boolean(m[weekKey])).length;
 
   // Header & Sidebar context
-  document.getElementById('sidebar-group-label').textContent = state.settings.groupName;
+  const rawGroup = state.settings.groupName || '';
+  const rawVillage = state.settings.village || '';
+  const cleanGroup = (!rawGroup || rawGroup === 'Kelompok KKN UNSAP' || rawGroup.includes('Belum Diatur')) ? 'KKN Kelompok 105' : rawGroup;
+  const cleanVillage = (!rawVillage || rawVillage.includes('Belum Diatur') || rawVillage.includes('Menunggu Lokasi')) ? 'Desa Mekarmulya, Kertajati, Majalengka' : rawVillage;
+
+  document.getElementById('sidebar-group-label').textContent = cleanGroup;
   document.getElementById('group-meta-line').textContent =
-    `${state.settings.groupName} · ${state.settings.village} · 27 Hari KKN`;
+    `${cleanGroup} · ${cleanVillage} · 27 Hari KKN`;
   document.getElementById('print-title').textContent =
-    `LAPORAN KEUANGAN KAS KKN · ${state.settings.groupName.toUpperCase()}`;
+    `LAPORAN KEUANGAN KAS KKN · ${cleanGroup.toUpperCase()}`;
   document.getElementById('print-subtitle').textContent =
-    `${state.settings.village} · Bendahara: ${state.settings.treasurer}`;
+    `${cleanVillage} · Bendahara: ${state.settings.treasurer}`;
   document.getElementById('print-generated').textContent =
     `Dicetak pada: ${new Date().toLocaleString('id-ID')}`;
 
