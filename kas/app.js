@@ -202,11 +202,17 @@ function formatRp(amount) {
 
 function formatDateId(isoDate) {
   if (!isoDate) return '-';
-  const parts = String(isoDate).split('-');
+  const parts = String(isoDate).slice(0, 10).split('-');
   if (parts.length !== 3) return isoDate;
+  const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-  const m = months[parseInt(parts[1], 10) - 1] || parts[1];
-  return `${parts[2]} ${m} ${parts[0]}`;
+  const y = parseInt(parts[0], 10);
+  const mi = parseInt(parts[1], 10) - 1;
+  const d = parseInt(parts[2], 10);
+  const dt = new Date(y, mi, d);
+  const dayName = Number.isNaN(dt.getTime()) ? '' : `${days[dt.getDay()]}, `;
+  const m = months[mi] || parts[1];
+  return `${dayName}${parts[2]} ${m} ${parts[0]}`;
 }
 
 function parseAmountInput(str) {
@@ -758,11 +764,14 @@ let cashflowChartMode = 'daily';
 
 function formatShortDay(isoDate) {
   if (!isoDate || isoDate.length < 10) return isoDate || '-';
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
   const parts = isoDate.slice(0, 10).split('-');
+  const y = parseInt(parts[0], 10);
+  const mi = parseInt(parts[1], 10) - 1;
   const d = parseInt(parts[2], 10);
-  const m = parseInt(parts[1], 10) - 1;
-  return `${d} ${months[m] || parts[1]}`;
+  const dt = new Date(y, mi, d);
+  const dayName = Number.isNaN(dt.getTime()) ? '' : `${days[dt.getDay()]} `;
+  return `${dayName}${d}/${mi + 1}`;
 }
 
 function drawWeeklyBarChart(weekly) {
