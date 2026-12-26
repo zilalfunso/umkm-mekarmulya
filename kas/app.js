@@ -754,6 +754,17 @@ function drawAllCharts() {
   drawTrendLineChart();
 }
 
+let cashflowChartMode = 'daily';
+
+function formatShortDay(isoDate) {
+  if (!isoDate || isoDate.length < 10) return isoDate || '-';
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const parts = isoDate.slice(0, 10).split('-');
+  const d = parseInt(parts[2], 10);
+  const m = parseInt(parts[1], 10) - 1;
+  return `${d} ${months[m] || parts[1]}`;
+}
+
 function drawWeeklyBarChart(weekly) {
   const canvas = document.getElementById('chart-weekly');
   if (!canvas || !canvas.parentElement) return;
@@ -769,10 +780,37 @@ function drawWeeklyBarChart(weekly) {
   const plotW = w - pad.left - pad.right;
   const plotH = h - pad.top - pad.bottom;
 
-  const weeks = [1, 2, 3, 4];
-  const maxVal = Math.max(100000, ...weeks.flatMap((wk) => [weekly[wk].in, weekly[wk].out]));
+  let entries = [];
+  if (cashflowChartMode === 'daily') {
+    const dayMap = new Map();
+    state.transactions.forEach((tx) => {
+      const key = (tx.date || '').slice(0, 10) || 'Tanpa Tgl';
+      if (!dayMap.has(key)) dayMap.set(key, { in: 0, out: 0 });
+      const bucket = dayMap.get(key);
+      if (tx.type === 'in') bucket.in += Number(tx.amount || 0);
+      else bucket.out += Number(tx.amount || 0);
+    });
+    const sortedKeys = Array.from(dayMap.keys()).sort().slice(-10);
+    entries = sortedKeys.map((k) => ({
+      label: formatShortDay(k),
+      shortKey: formatShortDay(k),
+      in: dayMap.get(k).in,
+      out: dayMap.get(k).out,
+    }));
+  } else {
+    entries = [1, 2, 3, 4].map((wk) => ({
+      label: `Minggu ${wk}`,
+      shortKey: `M${wk}`,
+      in: weekly[wk].in,
+      out: weekly[wk].out,
+    }));
+  }
 
-  ctx.font = '600 12px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+  if (entries.length === 0) return;
+
+  const maxVal = Math.max(100000, ...entries.flatMap((e) => [e.in, e.out]));
+
+  ctx.font = '600 11.5px "Plus Jakarta Sans", "Segoe UI", sans-serif';
   ctx.textBaseline = 'middle';
 
   // Gridlines (4 ticks)
@@ -791,44 +829,76 @@ function drawWeeklyBarChart(weekly) {
     ctx.fillText(shortRp(val), pad.left - 8, y);
   }
 
-  const groupW = plotW / 4;
-  const barW = Math.min(34, Math.max(14, groupW * 0.26));
-  const gap = Math.min(10, barW * 0.35);
+  const groupW = plotW / entries.length;
+  const barW = Math.min(34, Math.max(8, groupW * 0.28));
+  const gap = Math.min(8, Math.max(2, barW * 0.28));
 
   const summaryParts = [];
 
-  weeks.forEach((wk, i) => {
+  entries.forEach((entry, i) => {
     const cx = pad.left + groupW * i + groupW / 2;
-    const inH = (weekly[wk].in / maxVal) * plotH;
-    const outH = (weekly[wk].out / maxVal) * plotH;
+    const inH = (entry.in / maxVal) * plotH;
+    const outH = (entry.out / maxVal) * plotH;
 
     // Bar IN
     ctx.fillStyle = colIn;
     ctx.fillRect(cx - barW - gap / 2, pad.top + plotH - inH, barW, Math.max(2, inH));
-    if (weekly[wk].in > 0) {
+    if (entry.in > 0 && entries.length <= 8) {
       ctx.fillStyle = ink;
       ctx.textAlign = 'center';
-      ctx.fillText(shortRp(weekly[wk].in), cx - barW / 2 - gap / 2, pad.top + plotH - inH - 10);
+      ctx.fillText(shortRp(entry.in), cx - barW / 2 - gap / 2, pad.top + plotH - inH - 10);
     }
 
     // Bar OUT
     ctx.fillStyle = colOut;
     ctx.fillRect(cx + gap / 2, pad.top + plotH - outH, barW, Math.max(2, outH));
-    if (weekly[wk].out > 0) {
+    if (entry.out > 0 && entries.length <= 8) {
       ctx.fillStyle = ink;
       ctx.textAlign = 'center';
-      ctx.fillText(shortRp(weekly[wk].out), cx + barW / 2 + gap / 2, pad.top + plotH - outH - 10);
+      ctx.fillText(shortRp(entry.out), cx + barW / 2 + gap / 2, pad.top + plotH - outH - 10);
     }
 
     ctx.fillStyle = ink;
     ctx.textAlign = 'center';
-    ctx.fillText(`Minggu ${wk}`, cx, h - 16);
+    ctx.fillText(entry.label, cx, h - 16);
 
-    summaryParts.push(`M${wk}: Masuk ${formatRp(weekly[wk].in)}, Keluar ${formatRp(weekly[wk].out)}`);
+    summaryParts.push(`${entry.shortKey}: Masuk ${formatRp(entry.in)}, Keluar ${formatRp(entry.out)}`);
   });
 
   document.getElementById('chart-weekly-summary').textContent = summaryParts.join(' · ');
 }
+
+function bindCashflowChartToggle() {
+  const btnDaily = document.getElementById('btn-chart-daily');
+  const btnWeekly = document.getElementById('btn-chart-weekly');
+  const titleEl = document.getElementById('chart-cashflow-title');
+  const capEl = document.getElementById('chart-cashflow-caption');
+  if (!btnDaily || !btnWeekly) return;
+
+  const setMode = (mode) => {
+    cashflowChartMode = mode;
+    const isDaily = mode === 'daily';
+    btnDaily.style.background = isDaily ? 'var(--emerald)' : 'transparent';
+    btnDaily.style.color = isDaily ? '#fff' : 'var(--ink-muted)';
+    btnWeekly.style.background = !isDaily ? 'var(--emerald)' : 'transparent';
+    btnWeekly.style.color = !isDaily ? '#fff' : 'var(--ink-muted)';
+    if (titleEl) {
+      titleEl.textContent = isDaily
+        ? 'Berapa arus kas masuk dan keluar tiap hari KKN?'
+        : 'Berapa arus kas masuk dan keluar tiap minggu KKN?';
+    }
+    if (capEl) {
+      capEl.textContent = isDaily
+        ? 'Perbandingan total pemasukan dan pengeluaran per hari (hingga 10 hari terakhir).'
+        : 'Perbandingan total pemasukan dan pengeluaran per minggu (Minggu 1 sampai 4).';
+    }
+    renderCharts();
+  };
+
+  btnDaily.addEventListener('click', () => setMode('daily'));
+  btnWeekly.addEventListener('click', () => setMode('weekly'));
+}
+document.addEventListener('DOMContentLoaded', bindCashflowChartToggle);
 
 function drawCategoryDonutChart(outByCat, totalOut) {
   const canvas = document.getElementById('chart-category');
