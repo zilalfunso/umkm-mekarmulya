@@ -490,7 +490,7 @@ function getFilteredTransactions() {
     if (week !== 'all' && String(tx.week) !== week) return false;
     if (cat !== 'all' && tx.category !== cat) return false;
     if (q) {
-      const hay = `${tx.description} ${tx.category} ${tx.source || ''}`.toLowerCase();
+      const hay = `${tx.pic || ''} ${tx.description} ${tx.category} ${tx.source || ''}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -538,9 +538,14 @@ function renderTransactionsTable() {
     tdDate.dataset.label = 'Tanggal';
     tdDate.textContent = formatDateId(tx.date);
 
+    const tdPic = document.createElement('td');
+    tdPic.dataset.label = 'Nama';
+    tdPic.style.fontWeight = '700';
+    tdPic.textContent = tx.pic || '-';
+
     const tdDesc = document.createElement('td');
     tdDesc.dataset.label = 'Keterangan';
-    tdDesc.textContent = tx.pic ? `${tx.description} (Oleh: ${tx.pic})` : tx.description;
+    tdDesc.textContent = tx.description;
 
     const tdCat = document.createElement('td');
     tdCat.dataset.label = 'Kategori';
@@ -599,7 +604,7 @@ function renderTransactionsTable() {
 
     actWrap.append(editBtn, delBtn);
     tdAct.appendChild(actWrap);
-    tr.append(tdDate, tdDesc, tdCat, tdWeek, tdSource, tdAmt, tdAct);
+    tr.append(tdDate, tdPic, tdDesc, tdCat, tdWeek, tdSource, tdAmt, tdAct);
     tbody.appendChild(tr);
   }
 }
