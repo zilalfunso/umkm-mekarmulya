@@ -753,8 +753,8 @@ function getCssVar(name) {
 function setupCanvas(canvas) {
   const rect = canvas.parentElement.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(240, Math.floor(rect.width));
-  const h = Math.max(160, Math.floor(rect.height));
+  const w = Math.max(120, Math.floor(rect.width));
+  const h = Math.max(120, Math.floor(rect.height));
   canvas.width = w * dpr;
   canvas.height = h * dpr;
   const ctx = canvas.getContext('2d');
@@ -933,7 +933,7 @@ function drawCategoryDonutChart(outByCat, totalOut) {
 
   const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
   const palette = isDark ? CATEGORY_COLORS_DARK : CATEGORY_COLORS_LIGHT;
-  const surface = getCssVar('--surface');
+  const border = getCssVar('--border');
   const ink = getCssVar('--ink');
   const muted = getCssVar('--ink-muted');
 
@@ -946,78 +946,124 @@ function drawCategoryDonutChart(outByCat, totalOut) {
   const { ctx, w, h } = setupCanvas(canvas);
   const cx = w / 2;
   const cy = h / 2;
-  const radius = Math.min(w, h) / 2 - 8;
-  const innerR = radius * 0.62;
+  const radius = Math.min(w, h) / 2 - 12;
+  const ringWidth = Math.max(14, Math.min(18, Math.round(radius * 0.22)));
+  const ringR = radius - ringWidth / 2;
 
   if (entries.length === 0 || totalOut <= 0) {
-    ctx.strokeStyle = getCssVar('--border');
-    ctx.lineWidth = radius - innerR;
+    // Soft dashed circular track (never stiff or oval)
+    ctx.save();
+    ctx.strokeStyle = border;
+    ctx.lineWidth = ringWidth * 0.65;
+    ctx.setLineDash([7, 7]);
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(cx, cy, (radius + innerR) / 2, 0, Math.PI * 2);
+    ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.restore();
 
-    ctx.fillStyle = muted;
-    ctx.font = '600 13px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+    ctx.fillStyle = ink;
+    ctx.font = '800 18px "Plus Jakarta Sans", "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('Belum ada keluar', cx, cy);
+    ctx.fillText('Rp 0', cx, cy - 8);
+
+    ctx.fillStyle = muted;
+    ctx.font = '600 11px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+    ctx.fillText('Belum ada keluar', cx, cy + 12);
 
     const li = document.createElement('li');
-    li.className = 'cat-row';
-    li.textContent = 'Belum ada catatan pengeluaran untuk dihitung.';
+    li.className = 'cat-empty-box';
+    const title = document.createElement('strong');
+    title.textContent = 'Belum ada catatan pengeluaran';
+    const desc = document.createElement('span');
+    desc.textContent = 'Begitu ada belanja posko atau proker, grafik proporsi & persentase per kategori otomatis muncul di sini.';
+    li.append(title, desc);
     listEl.appendChild(li);
     return;
   }
 
+  // Subtle full background ring track
+  ctx.save();
+  ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15, 36, 29, 0.06)';
+  ctx.lineWidth = ringWidth;
+  ctx.beginPath();
+  ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  const hasMultiple = entries.length > 1;
+  const gapRad = hasMultiple ? 0.08 : 0;
   let angle = -Math.PI / 2;
+
   for (const [cat, val] of entries) {
-    const slice = (val / totalOut) * Math.PI * 2;
+    const rawSlice = (val / totalOut) * Math.PI * 2;
+    const drawSlice = Math.max(0.03, rawSlice - gapRad);
+    const startA = angle + gapRad / 2;
+    const endA = startA + drawSlice;
     const color = palette[cat] || '#6D7D76';
-    ctx.fillStyle = color;
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = ringWidth;
+    ctx.lineCap = hasMultiple ? 'round' : 'butt';
     ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, radius, angle, angle + slice);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = surface;
-    ctx.lineWidth = 2;
+    ctx.arc(cx, cy, ringR, startA, endA);
     ctx.stroke();
-    angle += slice;
+    ctx.restore();
 
+    angle += rawSlice;
+
+    const pct = Math.round((val / totalOut) * 100);
     const li = document.createElement('li');
-    li.className = 'cat-row';
+    li.className = 'cat-row-bar';
+
+    const topRow = document.createElement('div');
+    topRow.className = 'cat-row-top';
+
     const wrap = document.createElement('span');
     wrap.className = 'cat-name-wrap';
     const dot = document.createElement('span');
     dot.className = 'cat-dot';
     dot.style.backgroundColor = color;
     const label = document.createElement('span');
+    label.className = 'cat-label-text';
     label.textContent = cat;
     wrap.append(dot, label);
 
-    const pct = Math.round((val / totalOut) * 100);
-    const valEl = document.createElement('span');
-    valEl.className = 'cat-val';
-    valEl.textContent = `${pct}% (${formatRp(val)})`;
-    li.append(wrap, valEl);
+    const valGroup = document.createElement('span');
+    valGroup.className = 'cat-val-group';
+    const amtEl = document.createElement('span');
+    amtEl.className = 'cat-val';
+    amtEl.textContent = formatRp(val);
+    const pctEl = document.createElement('span');
+    pctEl.className = 'cat-pct-badge';
+    pctEl.textContent = `${pct}%`;
+    valGroup.append(amtEl, pctEl);
+
+    topRow.append(wrap, valGroup);
+
+    const track = document.createElement('div');
+    track.className = 'cat-bar-track';
+    const fill = document.createElement('div');
+    fill.className = 'cat-bar-fill';
+    fill.style.width = `${Math.max(4, pct)}%`;
+    fill.style.backgroundColor = color;
+    track.appendChild(fill);
+
+    li.append(topRow, track);
     listEl.appendChild(li);
   }
 
-  // Hollow inner ring
-  ctx.fillStyle = surface;
-  ctx.beginPath();
-  ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
-  ctx.fill();
-
+  // Center KPI readout
   ctx.fillStyle = muted;
-  ctx.font = '600 11px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+  ctx.font = '700 10.5px "Plus Jakarta Sans", "Segoe UI", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('Total Keluar', cx, cy - 10);
+  ctx.fillText('TOTAL KELUAR', cx, cy - 11);
 
   ctx.fillStyle = ink;
-  ctx.font = '800 14px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+  ctx.font = '800 17px "Plus Jakarta Sans", "Segoe UI", sans-serif';
   ctx.fillText(shortRp(totalOut), cx, cy + 10);
 }
 
