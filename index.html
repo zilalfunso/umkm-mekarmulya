@@ -508,14 +508,55 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.85rem;
-      padding: 1rem;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      text-decoration: none;
       color: var(--ink);
       transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .dir-main-link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+      flex: 1;
+      text-decoration: none;
+      color: inherit;
+    }
+    .dir-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+    .dir-edit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .dir-edit-btn:hover {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+    }
+    .dir-edit-btn:focus-visible,
+    .dir-main-link:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+      border-radius: var(--radius-sm);
     }
     .dir-item:hover {
       border-color: var(--brand);
@@ -1131,16 +1172,19 @@
           listEl.innerHTML = filtered
             .map(
               (it) => `
-              <a class="dir-item" href="?slot=${encodeURIComponent(it.id)}">
-                <div class="dir-left">
+              <div class="dir-item">
+                <a class="dir-main-link" href="?slot=${encodeURIComponent(it.id)}">
                   <div class="dir-avatar" aria-hidden="true">${escapeHtml(getInitials(it.businessName))}</div>
                   <div style="min-width:0;">
                     <div class="dir-name">${escapeHtml(it.businessName || `Slot #${it.id}`)}</div>
                     <div class="dir-meta">#${escapeHtml(it.id)} • ${escapeHtml(it.category || "UMKM")} • ${it.mode === "redirect" ? "Auto-Review" : "Profil"}</div>
                   </div>
+                </a>
+                <div class="dir-actions">
+                  <span class="tap-badge">${(Number(it.tapCount) || 0).toLocaleString("id-ID")} tap</span>
+                  <a class="dir-edit-btn" href="?slot=${encodeURIComponent(it.id)}&edit=1" aria-label="Edit ${escapeHtml(it.businessName || `Slot #${it.id}`)}">Edit</a>
                 </div>
-                <span class="tap-badge">${(Number(it.tapCount) || 0).toLocaleString("id-ID")} tap</span>
-              </a>
+              </div>
             `
             )
             .join("");
