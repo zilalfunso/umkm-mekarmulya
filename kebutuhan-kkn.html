@@ -537,16 +537,18 @@
           listEl.innerHTML = `<div class="loading">Belum ada anggota yang mengisi daftar bawaan.</div>`;
           return;
         }
+        const TOTAL_ANGGOTA = 24;
         const lengkapCount = people.filter((p) => p.items.length >= TARGET_PER_PERSON).length;
-        let pHtml = `<div class="cat-heading">Total ${people.length} Anggota • ${lengkapCount} Orang Sudah Lengkap (≥ ${TARGET_PER_PERSON} Barang)</div>`;
-        people.forEach((p) => {
+        const belumIsi = Math.max(0, TOTAL_ANGGOTA - people.length);
+        let pHtml = `<div class="cat-heading">Sudah Isi: ${people.length}/${TOTAL_ANGGOTA} Orang${!q ? ` (Belum Isi: ${belumIsi})` : ""} • Lengkap ≥ ${TARGET_PER_PERSON}: ${lengkapCount} Orang</div>`;
+        people.forEach((p, pIdx) => {
           const cnt = p.items.length;
           const isFull = cnt >= TARGET_PER_PERSON;
           const kurang = Math.max(0, TARGET_PER_PERSON - cnt);
           pHtml += `
             <article class="item-card ${isFull ? "done" : ""}">
               <div class="item-top">
-                <div class="item-name">${escapeHtml(p.name)}</div>
+                <div class="item-name">${pIdx + 1}. ${escapeHtml(p.name)}</div>
                 <span class="count-pill ${isFull ? "full" : "need"}">
                   ${isFull ? `Lengkap (${cnt}/${TARGET_PER_PERSON})` : `${cnt}/${TARGET_PER_PERSON} • Kurang ${kurang}`}
                 </span>
