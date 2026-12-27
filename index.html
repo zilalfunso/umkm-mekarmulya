@@ -411,8 +411,46 @@
     }
     input:user-invalid ~ .error-msg,
     select:user-invalid ~ .error-msg,
-    textarea:user-invalid ~ .error-msg {
+    textarea:user-invalid ~ .error-msg,
+    .pin-input-wrap:has(input:user-invalid) ~ .error-msg {
       display: block;
+    }
+    .pin-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pin-input-wrap input {
+      padding-right: 3.1rem;
+    }
+    .btn-eye {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .btn-eye:hover {
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+    .btn-eye:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 1px;
+    }
+    .btn-eye[aria-pressed="true"] {
+      color: var(--brand);
     }
     .pin-box {
       padding: 0.95rem;
@@ -794,21 +832,37 @@
             ${!isEdit ? `
             <div class="field">
               <label for="ownerPin">Buat PIN Pemilik UMKM (4–6 digit)</label>
-              <input id="ownerPin" name="ownerPin" type="password" inputmode="numeric" required minlength="4" maxlength="8" placeholder="Contoh: 1234" data-error="err-opin">
-              <span class="hint">Catat dan berikan ke pemilik UMKM agar bisa edit menu/harga sendiri nanti.</span>
+              <div class="pin-input-wrap">
+                <input id="ownerPin" name="ownerPin" type="password" inputmode="numeric" autocomplete="new-password" required minlength="4" maxlength="8" placeholder="Contoh: 1234" data-error="err-opin">
+                <button type="button" class="btn-eye" data-toggle-pin="ownerPin" aria-label="Tampilkan PIN" aria-pressed="false" title="Tampilkan / Sembunyikan PIN">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <span class="hint">Catat atau screenshot (klik ikon mata) dan berikan ke pemilik UMKM agar bisa edit menu/harga sendiri nanti.</span>
               <span id="err-opin" class="error-msg">PIN pemilik minimal 4 karakter.</span>
             </div>
             ` : `
             <div class="field">
               <label for="newOwnerPin">Ganti PIN Pemilik (Opsional)</label>
-              <input id="newOwnerPin" name="newOwnerPin" type="password" inputmode="numeric" minlength="4" maxlength="8" placeholder="Kosongkan jika PIN pemilik tetap sama">
+              <div class="pin-input-wrap">
+                <input id="newOwnerPin" name="newOwnerPin" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" maxlength="8" placeholder="Kosongkan jika PIN pemilik tetap sama">
+                <button type="button" class="btn-eye" data-toggle-pin="newOwnerPin" aria-label="Tampilkan PIN" aria-pressed="false" title="Tampilkan / Sembunyikan PIN">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <span class="hint">Klik ikon mata di kanan untuk melihat PIN sebelum di-screenshot.</span>
             </div>
             `}
 
             <div class="pin-box">
               <div class="field" style="margin-bottom:0;">
                 <label for="authPin">${isEdit ? "Verifikasi PIN Pemilik atau PIN Admin KKN" : "PIN Admin KKN (Wajib untuk Aktivasi)"}</label>
-                <input id="authPin" name="authPin" type="password" inputmode="numeric" required placeholder="Masukkan PIN verifikasi" data-error="err-apin">
+                <div class="pin-input-wrap">
+                  <input id="authPin" name="authPin" type="password" inputmode="numeric" autocomplete="new-password" required placeholder="Masukkan PIN verifikasi" data-error="err-apin">
+                  <button type="button" class="btn-eye" data-toggle-pin="authPin" aria-label="Tampilkan PIN" aria-pressed="false" title="Tampilkan / Sembunyikan PIN">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
                 <span id="err-apin" class="error-msg">PIN verifikasi wajib diisi.</span>
               </div>
             </div>
@@ -824,6 +878,21 @@
       const alertBox = document.getElementById("formAlert");
       const submitBtn = document.getElementById("submitBtn");
       attachAccessibleValidation(form);
+
+      // Eye toggle for all PIN inputs (so owner/admin can verify & screenshot PIN)
+      const EYE_OPEN_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>`;
+      const EYE_OFF_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+      form.querySelectorAll("[data-toggle-pin]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = document.getElementById(btn.getAttribute("data-toggle-pin"));
+          if (!target) return;
+          const isHidden = target.type === "password";
+          target.type = isHidden ? "text" : "password";
+          btn.setAttribute("aria-pressed", String(isHidden));
+          btn.setAttribute("aria-label", isHidden ? "Sembunyikan PIN" : "Tampilkan PIN");
+          btn.innerHTML = isHidden ? EYE_OFF_SVG : EYE_OPEN_SVG;
+        });
+      });
 
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
